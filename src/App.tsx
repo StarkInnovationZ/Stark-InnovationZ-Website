@@ -4,6 +4,8 @@ import LandingPage from './components/LandingPage.tsx';
 import Header   from './components/Header';
 import Hero     from './components/Hero';
 import Services from './components/Services';
+import Projects from './components/Projects';
+import ProjectDetail from './components/ProjectDetail';
 import Reviews  from './components/Reviews';
 import About    from './components/About';
 import Team     from './components/Team';
@@ -42,6 +44,8 @@ function App() {
             <Routes>
               <Route path="/" element={<><Hero /><Reviews /></>} />
               <Route path="/services" element={<Services />} />
+              <Route path="/projects" element={<Projects />} />
+              <Route path="/projects/:id" element={<ProjectDetail />} />
               <Route path="/about"    element={<About />} />
               <Route path="/team"     element={<Team />} />
               <Route path="/contact"  element={<Contact />} />

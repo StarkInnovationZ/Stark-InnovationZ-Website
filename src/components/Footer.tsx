@@ -30,7 +30,7 @@ export default function Footer() {
           <div>
             <h4 className="text-[9px] tracking-[3px] font-bold mb-5" style={{ color: 'var(--orange)' }}>NAVIGATION</h4>
             <ul className="flex flex-col gap-3 list-none">
-              {[{ path: '/', label: 'Home' }, { path: '/services', label: 'Services' }, { path: '/about', label: 'About' }, { path: '/team', label: 'Team' }, { path: '/contact', label: 'Contact' }].map(i => (
+              {[{ path: '/', label: 'Home' }, { path: '/services', label: 'Services' }, { path: '/projects', label: 'Projects' }, { path: '/about', label: 'About' }, { path: '/team', label: 'Team' }, { path: '/contact', label: 'Contact' }].map(i => (
                 <li key={i.path}>
                   <Link to={i.path} className="text-xs transition-colors duration-200"
                     style={{ color: 'rgba(245,243,240,0.45)' }}

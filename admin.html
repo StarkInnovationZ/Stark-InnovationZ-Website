@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Projects Admin — Stark InnovationZ</title>
+  <link rel="icon" type="image/png" href="/assets/Logo.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f5f3f0; --bg2: #ffffff; --bg3: #eeebe6;
+      --orange: #f97316; --orange2: #ea6c0a; --orange3: #fff0e6; --orange4: #ffd9b8;
+      --text: #0f0d0a; --text2: #3d3830; --text3: #6f665b;
+      --border: rgba(15,13,10,0.12); --red: #dc2626; --green: #16a34a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; font-size: 15px; line-height: 1.5; }
+    h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.5px; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 28px 20px 80px; }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; }
+    .top h1 { font-size: 26px; }
+    .top h1 span { color: var(--orange); }
+    .muted { color: var(--text3); font-size: 13px; }
+    .card { background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+    .grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 24px; align-items: start; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; color: var(--text2); margin: 16px 0 6px; text-transform: uppercase; }
+    label small { font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--text3); }
+    input, textarea, select {
+      width: 100%; padding: 11px 13px; font: inherit; color: var(--text);
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px; outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(249,115,22,0.15); }
+    textarea { resize: vertical; min-height: 90px; }
+    .row { display: grid; grid-template-columns: 1fr 120px; gap: 12px; }
+    button { font: inherit; cursor: pointer; border: 0; border-radius: 10px; font-weight: 700; padding: 11px 18px; }
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+    .btn { color: #fff; background: linear-gradient(135deg, var(--orange), var(--orange2)); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-plain { background: var(--bg3); color: var(--text); }
+    .btn-danger { background: #fee2e2; color: var(--red); }
+    .btn-sm { padding: 7px 12px; font-size: 13px; }
+    .actions { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+    .link { color: var(--orange2); font-weight: 600; text-decoration: none; }
+    .link:hover { text-decoration: underline; }
+    .msg { margin-top: 14px; padding: 10px 14px; border-radius: 10px; font-size: 14px; display: none; }
+    .msg.ok  { display: block; background: #dcfce7; color: #166534; }
+    .msg.err { display: block; background: #fee2e2; color: #991b1b; }
+    .preview { margin-top: 10px; border: 1px dashed var(--border); border-radius: 10px; overflow: hidden; background: var(--bg); display: none; }
+    .preview img { display: block; width: 100%; max-height: 260px; object-fit: cover; }
+    .preview p { padding: 10px 12px; font-size: 13px; color: var(--red); }
+    .item { display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .item:last-child { border-bottom: 0; }
+    .thumb { width: 84px; height: 62px; flex: none; border-radius: 8px; background: var(--bg3); object-fit: cover; display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--text3); text-align: center; }
+    .item h3 { font-size: 16px; }
+    .item .meta { font-size: 12px; color: var(--text3); margin: 2px 0 8px; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 99px; background: var(--orange3); color: var(--orange2); font-weight: 700; font-size: 11px; }
+    .hidden { display: none !important; }
+    #login { max-width: 420px; margin: 60px auto; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ── Sign in ── -->
+  <section id="login" class="card hidden">
+    <h1 style="font-size:24px">Projects <span style="color:var(--orange)">Admin</span></h1>
+    <p class="muted" style="margin-top:6px">Sign in to add or edit projects.</p>
+    <form id="loginForm">
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="username" required />
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required />
+      <div class="actions"><button class="btn" type="submit" id="loginBtn">Sign in</button></div>
+      <div id="loginMsg" class="msg" role="alert"></div>
+    </form>
+  </section>
+
+  <!-- ── Admin ── -->
+  <section id="admin" class="hidden">
+    <div class="top">
+      <div>
+        <h1>Projects <span>Admin</span></h1>
+        <p class="muted">Signed in as <span id="who"></span> · saved projects appear on the website's Projects page right away.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn-plain link" style="padding:11px 18px;border-radius:10px" target="_blank" rel="noopener"
+           href="https://drive.google.com/drive/folders/1hzTz6Uu5CBuUqTsoIx6fYT0x-Owy99s9?usp=sharing">Open Drive folder ↗</a>
+        <button class="btn-plain" id="logoutBtn" type="button">Sign out</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- form -->
+      <form id="projectForm" class="card">
+        <h2 id="formTitle" style="font-size:20px">Add a project</h2>
+
+        <label for="title">Title</label>
+        <input id="title" required maxlength="80" placeholder="Smart Irrigation System" />
+
+        <label for="description">Description</label>
+        <textarea id="description" maxlength="400" placeholder="What it does, in one or two lines"></textarea>
+
+        <div class="row">
+          <div>
+            <label for="category">Category</label>
+            <select id="category">
+              <option>Hardware</option><option>Website Development</option><option>App Development</option>
+              <option>3D Design</option><option>3D Printing</option><option>Documentation</option>
+              <option>Patent Documentation</option><option>Poster Design</option>
+              <option>Hands-on Training</option><option>Education &amp; Training</option><option>Other</option>
+            </select>
+          </div>
+          <div>
+            <label for="priority">Order <small>(1 = first)</small></label>
+            <input id="priority" type="number" min="1" step="1" required />
+          </div>
+        </div>
+
+        <label for="drive">Photo — Google Drive link <small>(this is what shows on the Projects page)</small></label>
+        <input id="drive" placeholder="Right-click the photo in Drive → Share → Copy link, paste here" />
+        <div id="preview" class="preview"></div>
+
+        <label for="instagram">Instagram reel link <small>(optional — shown as a "Watch on Instagram" button on the project page)</small></label>
+        <input id="instagram" placeholder="https://www.instagram.com/reel/…" />
+
+        <label for="link">Other link <small>(optional — demo, website)</small></label>
+        <input id="link" type="url" placeholder="https://…" />
+
+        <label for="docLink">Google Doc link <small>(optional — an "Open Document" button on the project page)</small></label>
+        <input id="docLink" placeholder="In the Doc: Share → Anyone with the link → Copy link" />
+
+        <div class="actions">
+          <button class="btn" type="submit" id="saveBtn">Add project</button>
+          <button class="btn-plain hidden" type="button" id="cancelBtn">Cancel edit</button>
+        </div>
+        <div id="formMsg" class="msg" role="status"></div>
+      </form>
+
+      <!-- list -->
+      <div class="card">
+        <h2 style="font-size:20px">On the website <span class="muted" id="count"></span></h2>
+        <div id="list" style="margin-top:8px"><p class="muted" style="padding:14px 0">Loading…</p></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script type="module">
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js';
+  import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut }
+    from 'https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js';
+  import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, serverTimestamp }
+    from 'https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js';
+
+  // same project as src/firebase.ts
+  const app = initializeApp({
+    apiKey: 'AIzaSyBrrhEuFanX7wAgQw5haV-c0kvzFqvLbe4',
+    authDomain: 'stark-innovationz-8faab.firebaseapp.com',
+    projectId: 'stark-innovationz-8faab',
+    storageBucket: 'stark-innovationz-8faab.firebasestorage.app',
+    messagingSenderId: '25333928708',
+    appId: '1:25333928708:web:59900308ab203e9f03f651',
+  });
+  const auth = getAuth(app);
+  const db   = getFirestore(app);
+  const $    = id => document.getElementById(id);
+
+  /* ── Google Drive link → image URL the website can show ── */
+  function driveId(url) {
+    const m = url.match(/\/file\/d\/([\w-]{20,})/) || url.match(/[?&]id=([\w-]{20,})/) || url.match(/\/d\/([\w-]{20,})/);
+    return m ? m[1] : null;
+  }
+  function toImageUrl(input) {
+    const v = input.trim();
+    if (!v) return '';
+    if (/drive\.google\.com\/drive\/folders\//.test(v)) return null;           // folder link, not a photo
+    if (/drive\.google\.com|docs\.google\.com/.test(v)) {
+      const id = driveId(v);
+      return id ? `https://drive.google.com/thumbnail?id=${id}&sz=w1600` : null;
+    }
+    return /^https?:\/\//.test(v) || v.startsWith('/') ? v : null;              // already a direct image URL
+  }
+
+  function showMsg(el, text, ok) { el.textContent = text; el.className = 'msg ' + (ok ? 'ok' : 'err'); }
+  function clearMsg(el) { el.className = 'msg'; el.textContent = ''; }
+
+  /* ── Auth ── */
+  onAuthStateChanged(auth, user => {
+    $('login').classList.toggle('hidden', !!user);
+    $('admin').classList.toggle('hidden', !user);
+    if (user) { $('who').textContent = user.email; startList(); }
+  });
+
+  $('loginForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    clearMsg($('loginMsg'));
+    $('loginBtn').disabled = true;
+    try {
+      await signInWithEmailAndPassword(auth, $('email').value.trim(), $('password').value);
+    } catch (err) {
+      const text = {
+        'auth/invalid-credential': 'Wrong email or password.',
+        'auth/operation-not-allowed': 'Email/Password sign-in is not enabled in Firebase Authentication yet.',
+        'auth/too-many-requests': 'Too many attempts. Wait a few minutes and try again.',
+        'auth/network-request-failed': 'No internet connection.',
+      }[err.code] || 'Sign-in failed: ' + err.code;
+      showMsg($('loginMsg'), text, false);
+    } finally { $('loginBtn').disabled = false; }
+  });
+  $('logoutBtn').addEventListener('click', () => signOut(auth));
+
+  /* ── Photo preview ── */
+  function renderPreview() {
+    const box = $('preview');
+    const raw = $('drive').value;
+    box.innerHTML = '';
+    if (!raw.trim()) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    const url = toImageUrl(raw);
+    if (!url) {
+      const p = document.createElement('p');
+      p.textContent = /folders\//.test(raw)
+        ? 'This is the folder link. Open the folder, right-click one photo → Share → Copy link, and paste that.'
+        : 'This does not look like a Google Drive photo link.';
+      box.appendChild(p); return;
+    }
+    const img = new Image();
+    img.alt = 'Photo preview';
+    img.onerror = () => {
+      box.innerHTML = '';
+      const p = document.createElement('p');
+      p.textContent = 'Photo could not be loaded. In Drive set the photo (or the folder) to "Anyone with the link → Viewer".';
+      box.appendChild(p);
+    };
+    img.src = url;
+    box.appendChild(img);
+  }
+  $('drive').addEventListener('input', renderPreview);
+
+  /* ── List ── */
+  let projects = [];
+  let editingId = null;
+  let listening = false;
+
+  function startList() {
+    if (listening) return;
+    listening = true;
+    onSnapshot(collection(db, 'projects'), snap => {
+      projects = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => (a.Priority ?? 999) - (b.Priority ?? 999));
+      renderList();
+      if (!editingId && !$('priority').value) $('priority').value = nextPriority();
+    }, err => {
+      $('list').innerHTML = '';
+      const p = document.createElement('p');
+      p.className = 'msg err'; p.style.display = 'block';
+      p.textContent = 'Could not read projects (' + err.code + '). Check the Firestore rules for the "projects" collection.';
+      $('list').appendChild(p);
+    });
+  }
+
+  const nextPriority = () => projects.reduce((m, p) => Math.max(m, Number(p.Priority) || 0), 0) + 1;
+
+  function renderList() {
+    const list = $('list');
+    list.innerHTML = '';
+    $('count').textContent = `(${projects.length})`;
+    if (!projects.length) {
+      const p = document.createElement('p');
+      p.className = 'muted'; p.style.padding = '14px 0';
+      p.textContent = 'No projects yet. Add the first one with the form.';
+      list.appendChild(p); return;
+    }
+    for (const p of projects) {
+      const row = document.createElement('div'); row.className = 'item';
+
+      let thumb;
+      if (p.Image) { thumb = document.createElement('img'); thumb.src = p.Image; thumb.alt = ''; thumb.loading = 'lazy'; }
+      else { thumb = document.createElement('div'); thumb.textContent = p.Instagram ? 'Insta video' : 'No photo'; }
+      thumb.className = 'thumb';
+
+      const body = document.createElement('div'); body.style.minWidth = '0'; body.style.flex = '1';
+      const h = document.createElement('h3'); h.textContent = p.Title || 'Untitled';
+      const meta = document.createElement('div'); meta.className = 'meta';
+      const pill = document.createElement('span'); pill.className = 'pill'; pill.textContent = p.Category || 'No category';
+      meta.append(pill, ` · order ${p.Priority ?? '—'}${p.Instagram ? ' · Instagram' : ''}`);
+
+      const btns = document.createElement('div'); btns.style.display = 'flex'; btns.style.gap = '8px';
+      const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'btn-plain btn-sm'; edit.textContent = 'Edit';
+      edit.addEventListener('click', () => startEdit(p));
+      const del = document.createElement('button'); del.type = 'button'; del.className = 'btn-danger btn-sm'; del.textContent = 'Delete';
+      del.addEventListener('click', async () => {
+        if (!confirm(`Delete "${p.Title}" from the website? This cannot be undone.`)) return;
+        try { await deleteDoc(doc(db, 'projects', p.id)); if (editingId === p.id) resetForm(); }
+        catch (err) { alert('Delete failed: ' + err.code); }
+      });
+      btns.append(edit, del);
+
+      body.append(h, meta, btns);
+      row.append(thumb, body);
+      list.appendChild(row);
+    }
+  }
+
+  /* ── Form ── */
+  function resetForm() {
+    editingId = null;
+    $('projectForm').reset();
+    $('priority').value = nextPriority();
+    $('formTitle').textContent = 'Add a project';
+    $('saveBtn').textContent = 'Add project';
+    $('cancelBtn').classList.add('hidden');
+    renderPreview();
+  }
+
+  function startEdit(p) {
+    editingId = p.id;
+    $('title').value = p.Title || '';
+    $('description').value = p.Description || '';
+    const sel = $('category');
+    sel.value = [...sel.options].some(o => o.value === p.Category) ? p.Category : 'Other';
+    $('priority').value = p.Priority ?? nextPriority();
+    $('drive').value = p.Image || '';
+    $('instagram').value = p.Instagram || '';
+    $('link').value = p.Link || '';
+    $('docLink').value = p.Doc || '';
+    $('formTitle').textContent = 'Edit project';
+    $('saveBtn').textContent = 'Save changes';
+    $('cancelBtn').classList.remove('hidden');
+    clearMsg($('formMsg'));
+    renderPreview();
+    $('projectForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  $('cancelBtn').addEventListener('click', () => { resetForm(); clearMsg($('formMsg')); });
+
+  $('projectForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const msg = $('formMsg');
+    clearMsg(msg);
+
+    const image = toImageUrl($('drive').value);
+    if (image === null) { showMsg(msg, 'Fix the photo link first — paste the link of one photo, not the folder.', false); return; }
+
+    const insta = $('instagram').value.trim();
+    if (insta && !/instagram\.com\/(?:[^/]+\/)?(reels?|p|tv)\/[\w-]+/.test(insta)) {
+      showMsg(msg, 'That is not an Instagram reel/post link. Use Share → Copy link on the reel.', false); return;
+    }
+
+    const docLink = $('docLink').value.trim();
+    if (docLink && !/docs\.google\.com\/(document|presentation|spreadsheets)\/d\/[\w-]+|drive\.google\.com\/file\/d\/[\w-]+/.test(docLink)) {
+      showMsg(msg, 'That is not a Google Doc link. Open the Doc → Share → Copy link, and paste that.', false); return;
+    }
+
+    const data = {
+      Title: $('title').value.trim(),
+      Description: $('description').value.trim(),
+      Category: $('category').value,
+      Priority: Number($('priority').value) || nextPriority(),
+      Image: image,
+      Instagram: insta,
+      Link: $('link').value.trim(),
+      Doc: docLink,
+      updatedAt: serverTimestamp(),
+    };
+
+    $('saveBtn').disabled = true;
+    try {
+      if (editingId) {
+        await updateDoc(doc(db, 'projects', editingId), data);
+        showMsg(msg, `"${data.Title}" updated.`, true);
+      } else {
+        await addDoc(collection(db, 'projects'), { ...data, createdAt: serverTimestamp() });
+        showMsg(msg, `"${data.Title}" added — it is live on the Projects page.`, true);
+      }
+      resetForm();
+    } catch (err) {
+      showMsg(msg, err.code === 'permission-denied'
+        ? 'Firebase refused the save. The Firestore rules must allow your account to write to "projects".'
+        : 'Save failed: ' + (err.code || err.message), false);
+    } finally { $('saveBtn').disabled = false; }
+  });
+</script>
+</body>
+</html>

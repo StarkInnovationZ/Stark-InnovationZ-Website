@@ -102,12 +102,14 @@ export default function Header() {
   const nav = [
     { path: '/',         label: 'Home' },
     { path: '/services', label: 'Services' },
+    { path: '/projects', label: 'Projects' },
     { path: '/about',    label: 'About Us' },
     { path: '/team',     label: 'Team' },
     { path: '/contact',  label: 'Contact' },
   ];
 
-  const active = (p: string) => location.pathname === p;
+  const active = (p: string) =>
+    location.pathname === p || (p !== '/' && location.pathname.startsWith(p + '/'));
 
   return (
     <>
