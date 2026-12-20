@@ -1,15 +1,17 @@
-import { ArrowLeft, ArrowUpRight, FileText, Package } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, FileText, Images, Package } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { doc, getDoc } from 'firebase/firestore';
 import { Link, useParams } from 'react-router-dom';
 import { db } from '../firebase';
 import { renderContent } from '../richText';
+import DriveGallery, { driveFolderId } from './DriveGallery';
 
 interface Step { title: string; text: string; images: string[] }
 interface Project {
   title: string; description: string; category: string;
   image: string; link: string; instagram: string; doc: string;
   supplies: string[]; steps: Step[];
+  gallery: string | null; // Drive folder id
 }
 
 export default function ProjectDetail() {
@@ -40,6 +42,7 @@ export default function ProjectDetail() {
             title: String(st?.Title || ''), text: String(st?.Text || ''),
             images: Array.isArray(st?.Images) ? st.Images.filter(Boolean) : [],
           })),
+          gallery: driveFolderId(d.GalleryFolder || ''),
         });
         setStatus('ready');
       })
@@ -76,10 +79,10 @@ export default function ProjectDetail() {
         {status === 'ready' && project && (
           <>
             {/* Summary */}
-            <div className={`grid gap-8 items-start mb-10 ${project.image ? 'lg:grid-cols-2' : ''}`}>
+            <div className="flex flex-col gap-8 mb-10">
               {project.image && (
                 <div className="rounded-2xl overflow-hidden"
-                  style={{ background: 'var(--bg3)', border: '1px solid var(--border)' }}>
+                  style={{ background: '#0d0d0d', border: '3px solid var(--ink)', boxShadow: '6px 6px 0 var(--ink)' }}>
                   <img src={project.image} alt={project.title} referrerPolicy="no-referrer" className="block w-full h-auto" />
                 </div>
               )}
@@ -100,10 +103,19 @@ export default function ProjectDetail() {
                     {renderContent(project.description)}
                   </div>
                 )}
-                {project.steps.length > 0 && (
-                  <a href="#step-1" className="inline-flex items-center gap-2 text-sm font-bold mb-6 hover:opacity-80" style={{ color: 'var(--orange)' }}>
-                    {project.steps.length} step{project.steps.length > 1 ? 's' : ''} · jump to the guide ↓
-                  </a>
+                {(project.steps.length > 0 || project.gallery) && (
+                  <div className="flex flex-wrap gap-x-6 gap-y-2 mb-6">
+                    {project.steps.length > 0 && (
+                      <a href="#step-1" className="inline-flex items-center gap-2 text-sm font-bold hover:opacity-80" style={{ color: 'var(--orange)' }}>
+                        {project.steps.length} step{project.steps.length > 1 ? 's' : ''} · jump to the guide ↓
+                      </a>
+                    )}
+                    {project.gallery && (
+                      <a href="#gallery" className="inline-flex items-center gap-2 text-sm font-bold hover:opacity-80" style={{ color: 'var(--orange)' }}>
+                        Photo gallery ↓
+                      </a>
+                    )}
+                  </div>
                 )}
 
                 <div className="flex flex-wrap gap-3">
@@ -195,6 +207,16 @@ export default function ProjectDetail() {
                   </section>
                 ))}
               </div>
+            )}
+
+            {/* ── Gallery: photos from the project's Drive folder ── */}
+            {project.gallery && (
+              <section id="gallery" className="max-w-6xl mx-auto mt-6 scroll-mt-28" aria-labelledby="gallery-h">
+                <h2 id="gallery-h" className="font-grotesk font-bold text-2xl mb-6 flex items-center gap-3" style={{ color: 'var(--text)' }}>
+                  <Images className="w-6 h-6" style={{ color: 'var(--orange)' }} /> Gallery
+                </h2>
+                <DriveGallery folder={project.gallery} title={project.title} />
+              </section>
             )}
           </>
         )}

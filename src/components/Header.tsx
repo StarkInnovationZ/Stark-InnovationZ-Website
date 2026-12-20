@@ -103,6 +103,7 @@ export default function Header() {
     { path: '/',         label: 'Home' },
     { path: '/services', label: 'Services' },
     { path: '/projects', label: 'Projects' },
+    { path: '/gallery',  label: 'Gallery' },
     { path: '/about',    label: 'About Us' },
     { path: '/team',     label: 'Team' },
     { path: '/contact',  label: 'Contact' },

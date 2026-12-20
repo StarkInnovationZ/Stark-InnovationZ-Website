@@ -107,23 +107,25 @@ export default function Projects() {
             {shown.map(p => (
               <Link
                 key={p.id} to={`/projects/${p.id}`}
-                className='group relative block rounded-2xl overflow-hidden border card-hover'
-                style={{ aspectRatio: '4 / 3', background: 'var(--bg3)', borderColor: 'var(--border)' }}
+                className='group flex flex-col rounded-2xl overflow-hidden border card-hover'
+                style={{ background: 'var(--bg2)', borderColor: 'var(--border)' }}
               >
-                {p.image ? (
-                  <img src={p.image} alt='' loading='lazy' referrerPolicy='no-referrer'
-                    className='absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105' />
-                ) : (
-                  <div className='absolute inset-0 flex items-center justify-center font-grotesk font-black'
-                    style={{ fontSize: 96, color: 'var(--orange4)' }}>
-                    {p.title[0]}
-                  </div>
-                )}
-                {/* name strip so the photo is identifiable; everything else is on the project page */}
-                <div className='absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 px-4 pt-10 pb-3'
-                  style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.85), transparent)' }}>
-                  <span className='font-grotesk font-bold text-base text-white leading-tight'>{p.title}</span>
-                  <ArrowRight className='w-4 h-4 flex-shrink-0 mb-0.5 text-white' />
+                {/* 16:9 like the covers, and contain: the whole picture always shows */}
+                <div className='relative overflow-hidden' style={{ aspectRatio: '16 / 9', background: '#0d0d0d' }}>
+                  {p.image ? (
+                    <img src={p.image} alt='' loading='lazy' referrerPolicy='no-referrer'
+                      className='absolute inset-0 w-full h-full object-contain transition-transform duration-500 group-hover:scale-[1.03]' />
+                  ) : (
+                    <div className='absolute inset-0 flex items-center justify-center font-grotesk font-black'
+                      style={{ fontSize: 96, color: 'var(--bg4)' }}>
+                      {p.title[0]}
+                    </div>
+                  )}
+                </div>
+                {/* name under the picture, so it never covers it */}
+                <div className='flex items-center justify-between gap-3 px-4 py-3.5' style={{ borderTop: '3px solid var(--ink)' }}>
+                  <span className='font-grotesk font-bold text-base leading-tight' style={{ color: 'var(--text)' }}>{p.title}</span>
+                  <ArrowRight className='w-4 h-4 flex-shrink-0 transition-transform group-hover:translate-x-1' style={{ color: 'var(--orange)' }} />
                 </div>
               </Link>
             ))}

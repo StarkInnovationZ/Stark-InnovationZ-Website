@@ -13,4 +13,6 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
+/* the same browser key is used for the public Drive folder listing on the Gallery page */
+export const firebaseApiKey = firebaseConfig.apiKey;
 export const db = getFirestore(app);
