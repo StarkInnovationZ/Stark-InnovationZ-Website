@@ -2,6 +2,7 @@ import { Target, Lightbulb, Users, TrendingUp } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { collection, onSnapshot } from 'firebase/firestore';
 import { db } from '../firebase';
+import { useServices } from '../useServices';
 
 const FEATS = [
   { icon: Target,     title: 'Client-Focused',  desc: 'Every project tailored to your exact requirements' },
@@ -59,6 +60,7 @@ function StatCard({
 
 export default function About() {
   const [reviewCount, setReviewCount] = useState(0);
+  const services = useServices();   // live from Firestore
   const ref = useRef<HTMLElement>(null);
 
   /* live review count — real-time */
@@ -107,7 +109,7 @@ export default function About() {
                 hardware, software, design, and documentation with equal expertise.
               </p>
               <p className="text-sm leading-relaxed mb-8" style={{ color: 'var(--text3)' }}>
-                Based in India, we operate 24/7 — offering on-site troubleshooting, doorstep
+                Based in India, we stand by every project with dedicated support — on-site troubleshooting, doorstep
                 delivery, and citywide service to ensure your project never stalls.
               </p>
               <div className="flex flex-col gap-3">
@@ -144,12 +146,12 @@ export default function About() {
                   accent="var(--text)"
                 />
                 <StatCard
-                  numericVal={10} suffix="+" label="Services Offered"
+                  numericVal={services.length} suffix="" label="Services Offered"
                   accent="var(--orange)"
                 />
                 <StatCard
-                  numericVal={0} suffix="" label="Always Available"
-                  accent="var(--text)" isStatic staticVal="24/7"
+                  numericVal={0} suffix="" label="Dedicated Support"
+                  accent="var(--text)" isStatic staticVal="100%"
                 />
               </div>
 

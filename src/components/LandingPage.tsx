@@ -103,7 +103,7 @@ export default function LandingPage({ onEnter }: LandingPageProps) {
     <div
       className="fixed inset-0 z-[999] flex flex-col items-center justify-center overflow-hidden"
       style={{
-        background: '#0a0704',
+        background: '#26231f',
         opacity:    leaving ? 0 : 1,
         transform:  leaving ? 'scale(1.04)' : 'scale(1)',
         transition: leaving ? 'opacity 0.7s ease, transform 0.7s ease' : 'none',
@@ -212,7 +212,7 @@ export default function LandingPage({ onEnter }: LandingPageProps) {
       {/* bottom tags */}
       <div className="absolute bottom-8 left-0 right-0 flex justify-center gap-4 flex-wrap px-6"
         style={{ animation: 'ldUp 0.9s 0.4s cubic-bezier(.16,1,.3,1) both' }}>
-        {['Hardware','Software','3D Design','3D Printing','Training','Documentation'].map(s => (
+        {['Hardware','Software','CAD Design','3D Printing','Training','Documentation'].map(s => (
           <span key={s} className="text-[9px] font-bold tracking-[2px]" style={{ color: 'rgba(255,255,255,0.12)' }}>{s}</span>
         ))}
       </div>

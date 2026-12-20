@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import LandingPage from './components/LandingPage.tsx';
 import Header   from './components/Header';
 import Hero     from './components/Hero';
+import ServiceCarousel from './components/ServiceCarousel';
 import Services from './components/Services';
 import Projects from './components/Projects';
 import ProjectDetail from './components/ProjectDetail';
@@ -34,7 +35,8 @@ function App() {
       <div
         style={{
           opacity:    siteVisible ? 1 : 0,
-          transform:  siteVisible ? 'translateY(0)' : 'translateY(12px)',
+          // 'none' once visible: any transform here would stop the header staying fixed
+          transform:  siteVisible ? 'none' : 'translateY(12px)',
           transition: siteVisible && !alreadySeen ? 'opacity 0.7s ease, transform 0.7s ease' : 'none',
         }}
       >
@@ -42,7 +44,7 @@ function App() {
           <div className="min-h-screen" style={{ background: 'var(--bg)' }}>
             <Header />
             <Routes>
-              <Route path="/" element={<><Hero /><Reviews /></>} />
+              <Route path="/" element={<><Hero /><ServiceCarousel /><Reviews /></>} />
               <Route path="/services" element={<Services />} />
               <Route path="/projects" element={<Projects />} />
               <Route path="/projects/:id" element={<ProjectDetail />} />

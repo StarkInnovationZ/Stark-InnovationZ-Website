@@ -106,10 +106,8 @@
           <div>
             <label for="category">Category</label>
             <select id="category">
-              <option>Hardware</option><option>Website Development</option><option>App Development</option>
-              <option>3D Design</option><option>3D Printing</option><option>Documentation</option>
-              <option>Patent Documentation</option><option>Poster Design</option>
-              <option>Hands-on Training</option><option>Education &amp; Training</option><option>Other</option>
+              <!-- filled from the Firestore "services" collection -->
+              <option>Other</option>
             </select>
           </div>
           <div>
@@ -151,7 +149,7 @@
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js';
   import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut }
     from 'https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js';
-  import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, serverTimestamp }
+  import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, getDocs, onSnapshot, serverTimestamp }
     from 'https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js';
 
   // same project as src/firebase.ts
@@ -244,9 +242,32 @@
   let editingId = null;
   let listening = false;
 
+  /* Category choices = the services currently in Firestore (+ Other) */
+  async function loadCategories() {
+    try {
+      const snap = await getDocs(collection(db, 'services'));
+      const titles = snap.docs
+        .map(d => ({ t: String(d.data().Title || '').trim(), p: Number(d.data().Priority) || 999 }))
+        .filter(s => s.t).sort((a, b) => a.p - b.p).map(s => s.t);
+      const sel = $('category');
+      const keep = sel.value;
+      sel.innerHTML = '';
+      for (const t of [...titles, 'Other']) sel.add(new Option(t, t));
+      setCategory(keep && keep !== 'Other' ? keep : (titles[0] || 'Other'));
+    } catch (err) { console.error('Could not load services for the category list:', err); }
+  }
+
+  /* select a category; one that is no longer a service is kept as its own option, not silently changed */
+  function setCategory(value) {
+    const sel = $('category');
+    if (value && ![...sel.options].some(o => o.value === value)) sel.add(new Option(value + ' (not a current service)', value));
+    sel.value = value || 'Other';
+  }
+
   function startList() {
     if (listening) return;
     listening = true;
+    loadCategories();
     onSnapshot(collection(db, 'projects'), snap => {
       projects = snap.docs.map(d => ({ id: d.id, ...d.data() }))
         .sort((a, b) => (a.Priority ?? 999) - (b.Priority ?? 999));
@@ -319,8 +340,7 @@
     editingId = p.id;
     $('title').value = p.Title || '';
     $('description').value = p.Description || '';
-    const sel = $('category');
-    sel.value = [...sel.options].some(o => o.value === p.Category) ? p.Category : 'Other';
+    setCategory(p.Category);
     $('priority').value = p.Priority ?? nextPriority();
     $('drive').value = p.Image || '';
     $('instagram').value = p.Instagram || '';

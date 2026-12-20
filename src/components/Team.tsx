@@ -11,47 +11,13 @@ interface TeamMember {
   priority?: number; initial: string; placeholderBg: string; cardGradient: string;
 }
 
-const ACCENT = ['#f97316','#ec4899','#8b5cf6','#06b6d4','#10b981','#f59e0b','#ef4444','#6366f1','#14b8a6','#e11d48','#7c3aed','#0ea5e9'];
-const PBG    = ['linear-gradient(160deg,#fff0e6,#fed7aa)','linear-gradient(160deg,#fce7f3,#fda4af)','linear-gradient(160deg,#ede9fe,#c4b5fd)','linear-gradient(160deg,#cffafe,#67e8f9)','linear-gradient(160deg,#dcfce7,#86efac)','linear-gradient(160deg,#fef9c3,#fde047)','linear-gradient(160deg,#fee2e2,#fca5a5)','linear-gradient(160deg,#e0e7ff,#a5b4fc)','linear-gradient(160deg,#ccfbf1,#5eead4)','linear-gradient(160deg,#ffe4e6,#fda4af)','linear-gradient(160deg,#f3e8ff,#d8b4fe)','linear-gradient(160deg,#e0f2fe,#7dd3fc)'];
-const CG     = ['linear-gradient(to top,#f97316 0%,rgba(249,115,22,0.5) 30%,transparent 100%)','linear-gradient(to top,#ec4899 0%,rgba(236,72,153,0.5) 30%,transparent 100%)','linear-gradient(to top,#8b5cf6 0%,rgba(139,92,246,0.5) 30%,transparent 100%)','linear-gradient(to top,#06b6d4 0%,rgba(6,182,212,0.5) 30%,transparent 100%)','linear-gradient(to top,#10b981 0%,rgba(16,185,129,0.5) 30%,transparent 100%)','linear-gradient(to top,#f59e0b 0%,rgba(245,158,11,0.5) 30%,transparent 100%)','linear-gradient(to top,#ef4444 0%,rgba(239,68,68,0.5) 30%,transparent 100%)','linear-gradient(to top,#6366f1 0%,rgba(99,102,241,0.5) 30%,transparent 100%)'];
+const ACCENT = ['#ff6b1a'];
+const PBG    = ['linear-gradient(160deg,#4a3526,#343434)','linear-gradient(160deg,#3B3B3B,#2A2A2A)'];
+const CG     = ['linear-gradient(to top,#000 0%,rgba(0,0,0,0.55) 32%,transparent 100%)'];
 
 const ac  = (i:number) => ACCENT[i%ACCENT.length];
 const pbg = (i:number) => PBG[i%PBG.length];
 const cg  = (i:number) => CG[i%CG.length];
-
-/* spread positions in a zone grid — avoid center box */
-function genPositions(count:number, W:number, H:number, cx:number, cy:number, cw:number, ch:number, nodeR:number) {
-  const pad = nodeR + 8;
-  const minD = nodeR * 2.6;
-  const COLS = Math.ceil(Math.sqrt(count * (W/H)));
-  const ROWS = Math.ceil(count / COLS);
-  const zW = W / COLS, zH = H / ROWS;
-  const zones = Array.from({length:COLS*ROWS},(_,i)=>i).sort(()=>Math.random()-0.5);
-  const pos: {x:number;y:number}[] = [];
-
-  for (let i = 0; i < count; i++) {
-    let placed = false;
-    for (const zi of zones) {
-      if (pos[zi]) continue;
-      const col = zi%COLS, row = Math.floor(zi/COLS);
-      const x = Math.max(pad, Math.min(W-pad, pad + col*zW + Math.random()*Math.max(0,zW-pad*2)));
-      const y = Math.max(pad, Math.min(H-pad, pad + row*zH + Math.random()*Math.max(0,zH-pad*2)));
-      const inC = Math.abs(x-cx)<cw && Math.abs(y-cy)<ch;
-      const ovlp = pos.some(p=>Math.hypot(p.x-x,p.y-y)<minD);
-      if (!inC && !ovlp) { pos.push({x,y}); placed=true; break; }
-    }
-    if (!placed) {
-      for (let t=0;t<400;t++) {
-        const x=pad+Math.random()*(W-pad*2), y=pad+Math.random()*(H-pad*2);
-        if (!(Math.abs(x-cx)<cw && Math.abs(y-cy)<ch) && !pos.some(p=>Math.hypot(p.x-x,p.y-y)<minD)) {
-          pos.push({x,y}); placed=true; break;
-        }
-      }
-    }
-    if (!placed) pos.push({x:pad+Math.random()*(W*0.25), y:pad+Math.random()*(H-pad*2)});
-  }
-  return pos;
-}
 
 /* ── Image Panel (popup left) ── */
 function ImagePanel({member,accent}:{member:TeamMember;accent:string}) {
@@ -77,7 +43,7 @@ function ImagePanel({member,accent}:{member:TeamMember;accent:string}) {
           style={{transition:zoomed?'transform-origin 0.15s':'transform 0.5s cubic-bezier(.16,1,.3,1)',transform:zoomed?'scale(2.4)':'scale(1)',transformOrigin:zoomed?`${pan.x}% ${pan.y}%`:`${origin.x}% ${origin.y}%`}}/>
         {!zoomed&&<div className="absolute bottom-14 right-3 z-20 px-2.5 py-1 rounded-full text-white text-[9px] font-bold" style={{background:'rgba(0,0,0,0.5)',backdropFilter:'blur(8px)'}}>🔍 Tap to zoom</div>}
         {zoomed&&<div className="absolute top-3 right-3 z-20 px-2.5 py-1 rounded-full text-white text-[9px] font-bold" style={{background:'rgba(0,0,0,0.6)',backdropFilter:'blur(8px)'}}>Move · tap out</div>}
-      </>:<div className="absolute inset-0 flex items-end justify-start" style={{background:member.placeholderBg}}><span className="font-grotesk font-black" style={{fontSize:120,color:'rgba(15,13,10,0.08)',lineHeight:1,paddingLeft:12,paddingBottom:36}}>{member.initial}</span></div>}
+      </>:<div className="absolute inset-0 flex items-end justify-start" style={{background:member.placeholderBg}}><span className="font-grotesk font-black" style={{fontSize:120,color:'rgba(255,255,255,0.1)',lineHeight:1,paddingLeft:12,paddingBottom:36}}>{member.initial}</span></div>}
       <div className="absolute inset-0 pointer-events-none" style={{background:member.cardGradient,opacity:zoomed?0:1,transition:'opacity 0.35s'}}/>
       {member.category&&!zoomed&&<div className="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-full text-[9px] font-black tracking-[2px] text-white" style={{background:`${accent}cc`,backdropFilter:'blur(8px)'}}>{member.category.toUpperCase()}</div>}
       <div className="absolute bottom-0 left-0 right-0 px-5 pb-4 z-10" style={{opacity:zoomed?0:1,transition:'opacity 0.3s'}}>
@@ -126,196 +92,144 @@ function MemberPopup({member,idx,onClose}:{member:TeamMember;idx:number;onClose:
   );
 }
 
-/* ── Main ── */
+/* ── Main ──
+   Portrait cards in a staggered wall. Photos sit in black & white and
+   come to colour on hover; a click opens the full profile popup.     */
 export default function Team() {
-  const [team,setTeam]         = useState<TeamMember[]>([]);
-  const [active,setActive]     = useState<number|null>(null);
-  const [selected,setSelected] = useState<number|null>(null);
-  const [visible,setVisible]   = useState(false);
-  const [winW,setWinW]         = useState(typeof window!=='undefined'?window.innerWidth:1024);
-  const [positions,setPositions] = useState<{x:number;y:number}[]>([]);
-  const [floats,setFloats]     = useState<{x:number;y:number;dur:number}[]>([]);
+  const [team, setTeam]         = useState<TeamMember[]>([]);
+  const [status, setStatus]     = useState<'loading'|'ready'|'error'>('loading');
+  const [selected, setSelected] = useState<number|null>(null);
   const secRef = useRef<HTMLElement>(null);
 
-  /* responsive breakpoints */
-  const isMob = winW < 480;
-  const isTab = winW < 768;
+  useEffect(() => {
+    getDocs(query(collection(db,'members'),orderBy('Priority','asc')))
+      .then(snap => {
+        setTeam(snap.docs.map((doc,i) => {
+          const d = doc.data();
+          return { name:d.Name||'Team Member', role:d.Role||'Member', image:d.Image||'', bio:d.Bio||'', category:d.Category||'',
+            qualification:d.Qualification||'', currentPosition:d.CurrentPosition||'', linkedin:d.LinkedIn||'', instagram:d.Instagram||'',
+            email:d.Email||'', priority:d.Priority??999, initial:(d.Name||'U')[0].toUpperCase(), placeholderBg:pbg(i), cardGradient:cg(i) };
+        }));
+        setStatus('ready');
+      })
+      .catch(err => { console.error('Error loading team:', err); setStatus('error'); });
+  }, []);
 
-  /* scene geometry */
-  const SW  = isMob ? Math.min(winW-16, 380) : isTab ? Math.min(winW-32, 620) : 1000;
-  const SH  = isMob ? 500 : isTab ? 540 : 640;
-  const NR  = isMob ? 32  : isTab ? 42  : 52;   /* node radius */
-  const CW  = isMob ? 140 : isTab ? 170 : 220;  /* center card width */
-  const CH  = isMob ? 300 : isTab ? 340 : 420;  /* center card height */
-  const CX  = SW/2;
-  const CY  = SH/2;
+  /* cards rise in as they scroll into view */
+  useEffect(() => {
+    const obs = new IntersectionObserver(
+      es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }),
+      { threshold: 0.12 }
+    );
+    secRef.current?.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+    return () => obs.disconnect();
+  }, [team]);
 
-  useEffect(()=>{
-    const fn=()=>setWinW(window.innerWidth);
-    window.addEventListener('resize',fn);
-    return()=>window.removeEventListener('resize',fn);
-  },[]);
-
-  useEffect(()=>{
-    const obs=new IntersectionObserver(es=>{if(es[0].isIntersecting)setVisible(true);},{threshold:0.1});
-    if(secRef.current)obs.observe(secRef.current);
-    return()=>obs.disconnect();
-  },[]);
-
-  useEffect(()=>{
-    getDocs(query(collection(db,'members'),orderBy('Priority','asc'))).then(snap=>{
-      const data:TeamMember[]=snap.docs.map((doc,i)=>{
-        const d=doc.data();
-        return{name:d.Name||'Team Member',role:d.Role||'Member',image:d.Image||'',bio:d.Bio||'',category:d.Category||'',qualification:d.Qualification||'',currentPosition:d.CurrentPosition||'',linkedin:d.LinkedIn||'',instagram:d.Instagram||'',email:d.Email||'',priority:d.Priority??999,initial:(d.Name||'U')[0].toUpperCase(),placeholderBg:pbg(i),cardGradient:cg(i)};
-      });
-      setTeam(data);
-      setFloats(data.map(()=>({x:(Math.random()-0.5)*14,y:(Math.random()-0.5)*14,dur:3+Math.random()*3})));
-    });
-  },[]);
-
-  /* recalculate positions when team or screen size changes */
-  useEffect(()=>{
-    if(team.length===0)return;
-    setPositions(genPositions(team.length,SW,SH,CX,CY,CW/2+50,CH/2+40,NR));
-  },[team.length,SW,SH,NR]);
-
-  const activeMember = active!==null?team[active]:null;
-  const activeAccent = active!==null?ac(active):'var(--orange)';
-
-  /* photo size in center */
-  const photoW = isMob?100:isTab?130:150;
-  const photoH = isMob?120:isTab?158:185;
-
-  return(
-    <section ref={secRef} className="py-16 overflow-x-hidden" style={{background:'var(--bg)'}}>
+  return (
+    <section ref={secRef} className="relative overflow-hidden pt-28 pb-28 px-5 lg:px-10" style={{ backgroundColor:'var(--bg)' }}>
       <style>{`
         @keyframes bdIn{from{opacity:0}to{opacity:1}}
         @keyframes ppIn{from{opacity:0;transform:scale(0.93) translateY(18px)}to{opacity:1;transform:scale(1) translateY(0)}}
-        @keyframes cPop{from{opacity:0;transform:scale(0.87)}to{opacity:1;transform:scale(1)}}
-        @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
-        @keyframes nIn{from{opacity:0;transform:scale(0.5)}to{opacity:1;transform:scale(1)}}
-        @keyframes gl{0%,100%{opacity:0.4;transform:scale(1)}50%{opacity:0.75;transform:scale(1.08)}}
-        @keyframes lf{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-        ${Array.from({length:12},(_,i)=>`@keyframes nf${i}{0%,100%{transform:translate(0,0)}50%{transform:translate(${(Math.random()-.5)*14|0}px,${(Math.random()-.5)*14|0}px)}}`).join('')}
-        .nbtn{cursor:pointer;transition:transform 0.3s cubic-bezier(.16,1,.3,1);}
-        .nbtn:hover{transform:scale(1.1)!important;}
+        /* stagger: every second card sits lower (2 and 4 columns both alternate) */
+        @media (min-width: 640px) { .team-wall > :nth-child(even) { margin-top: 56px; } }
+        .member-card img { filter: grayscale(100%) contrast(1.05); transform: scale(1.02);
+          transition: filter .5s ease, transform .7s cubic-bezier(.16,1,.3,1); }
+        .member-card { transition: transform .25s cubic-bezier(.34,1.56,.64,1), box-shadow .25s ease; }
+        .member-card:hover { transform: translate(-3px,-3px); box-shadow: 10px 10px 0 var(--ink) !important; }
+        .member-card:hover img, .member-card:focus-visible img { filter: none; transform: scale(1.08); }
+        .member-card .card-bar { transform: scaleX(0); transform-origin: left; transition: transform .45s cubic-bezier(.16,1,.3,1); }
+        .member-card:hover .card-bar, .member-card:focus-visible .card-bar { transform: scaleX(1); }
+        .member-card .card-cta { opacity: 0; transform: translateY(6px); transition: opacity .3s, transform .3s; }
+        .member-card:hover .card-cta, .member-card:focus-visible .card-cta { opacity: 1; transform: none; }
+        .member-card:focus-visible { outline: 2px solid var(--orange); outline-offset: 4px; }
+        @media (hover: none) { .member-card img { filter: none; } .member-card .card-cta { opacity: 1; transform: none; } }
       `}</style>
 
-      {/* Header */}
-      <div className="text-center mb-10 px-4" style={{animation:visible?'fadeUp 0.7s ease both':'none',opacity:visible?1:0}}>
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[10px] font-bold tracking-[2px] mb-4" style={{background:'var(--orange3)',color:'var(--orange)',border:'1px solid var(--orange4)'}}>◆ WHO MADE IT</div>
-        <h2 className="font-grotesk font-black tracking-tight" style={{fontSize:'clamp(32px,5.5vw,64px)',color:'var(--text)',letterSpacing:'-2px',lineHeight:1}}>MEET THE TEAM</h2>
-        <p className="mt-2 text-sm" style={{color:'var(--text3)'}}>Click a member · tap background to reset</p>
-      </div>
+      {/* orange glow behind the heading */}
+      <div aria-hidden className="absolute pointer-events-none"
+        style={{ top: -120, right: '-10%', width: 620, height: 620, borderRadius: '50%',
+          background: 'radial-gradient(circle, rgba(255,107,26,0.22), transparent 65%)' }} />
 
-      {/* Scene */}
-      <div style={{position:'relative',width:SW,height:SH,margin:'0 auto',maxWidth:'100%',touchAction:'manipulation'}}
-        onClick={()=>setActive(null)}>
-
-        {/* SVG lines */}
-        {active!==null&&positions[active]&&(
-          <svg style={{position:'absolute',inset:0,width:'100%',height:'100%',pointerEvents:'none',zIndex:1}}>
-            {positions.map((p,i)=>(
-              <line key={i} x1={CX} y1={CY} x2={p.x} y2={p.y}
-                stroke={ac(i)} strokeWidth="1" strokeDasharray="4 6"
-                opacity={i===active?0.45:0.18}/>
-            ))}
-          </svg>
-        )}
-
-        {/* Center */}
-        <div style={{position:'absolute',left:CX,top:CY,transform:'translate(-50%,-50%)',zIndex:10,width:CW,textAlign:'center',pointerEvents:'auto'}}
-          onClick={e=>e.stopPropagation()}>
-
-          {/* Logo */}
-          {active===null&&(
-            <div key="logo" style={{animation:'cPop 0.5s cubic-bezier(.16,1,.3,1)'}}>
-              <div style={{position:'relative',display:'flex',alignItems:'center',justifyContent:'center',marginBottom:10}}>
-                <div style={{position:'absolute',width:isMob?120:150,height:isMob?120:150,borderRadius:'50%',border:'1.5px dashed rgba(249,115,22,0.16)',animation:'gl 3s ease-in-out infinite'}}/>
-                <div style={{position:'absolute',width:isMob?94:118,height:isMob?94:118,borderRadius:'50%',border:'1px solid rgba(249,115,22,0.08)',animation:'gl 3s ease-in-out infinite 1s'}}/>
-                <div style={{width:isMob?70:88,height:isMob?70:88,borderRadius:18,background:'linear-gradient(135deg,#fff8f3,#fff)',boxShadow:'0 6px 28px rgba(249,115,22,0.14),0 0 0 1.5px rgba(249,115,22,0.1)',display:'flex',alignItems:'center',justifyContent:'center',animation:'lf 3s ease-in-out infinite'}}>
-                  <img src="/assets/Logo.png" alt="Logo" style={{width:isMob?44:56,height:isMob?44:56,objectFit:'contain'}}
-                    onError={e=>{(e.currentTarget as HTMLImageElement).style.display='none';const fb=e.currentTarget.nextElementSibling as HTMLElement;if(fb)fb.style.display='flex';}}/>
-                  <span style={{display:'none',alignItems:'center',justifyContent:'center',fontFamily:'Space Grotesk,sans-serif',fontWeight:900,fontSize:isMob?24:30,color:'var(--orange)'}}>S</span>
-                </div>
-              </div>
-              <div style={{fontFamily:'Space Grotesk,sans-serif',fontWeight:800,fontSize:isMob?11:13,color:'var(--text)',marginBottom:3}}>Stark InnovationZ</div>
-              <div style={{fontSize:8,letterSpacing:'2px',fontWeight:700,color:'var(--orange)',marginBottom:5}}>INNOVATE · BUILD · DELIVER</div>
-              <div style={{fontSize:9,color:'var(--text3)'}}>Tap a member</div>
+      <div className="relative max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-14 reveal">
+          <div>
+            <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-[11px] font-bold tracking-[2px] mb-6"
+              style={{ background:'var(--orange3)', color:'var(--orange)', border:'1px solid var(--orange4)' }}>
+              ◆ WHO MADE IT
             </div>
-          )}
-
-          {/* Member */}
-          {active!==null&&activeMember&&(
-            <div key={`m${active}`} style={{animation:'cPop 0.38s cubic-bezier(.16,1,.3,1)'}}>
-              <div style={{position:'relative',display:'inline-block',marginBottom:7}}>
-                <div style={{position:'absolute',inset:-5,borderRadius:14,border:`2px solid ${activeAccent}`,opacity:0.4,animation:'gl 2s ease-in-out infinite'}}/>
-                <div style={{width:photoW,height:photoH,borderRadius:12,overflow:'hidden',cursor:'pointer',boxShadow:`0 8px 28px ${activeAccent}40`}}
-                  onClick={()=>setSelected(active)}>
-                  {activeMember.image
-                    ?<img src={activeMember.image} alt={activeMember.name} style={{width:'100%',height:'100%',objectFit:'cover',objectPosition:'top'}}/>
-                    :<div style={{width:'100%',height:'100%',display:'flex',alignItems:'center',justifyContent:'center',background:activeMember.placeholderBg,fontFamily:'Space Grotesk,sans-serif',fontWeight:900,fontSize:42,color:'rgba(15,13,10,0.14)'}}>{activeMember.initial}</div>
-                  }
-                </div>
+            <h1 className="font-hero" style={{ fontSize:'clamp(48px,8vw,112px)', color:'var(--text)' }}>
+              MEET THE<br /><span style={{ color:'var(--orange)' }}>TEAM.</span>
+            </h1>
+          </div>
+          <div className="lg:max-w-sm lg:pb-3">
+            <p className="text-base leading-relaxed mb-5" style={{ color:'var(--text3)' }}>
+              Engineers, designers and trainers who take your idea from the first sketch to a working product.
+            </p>
+            {status === 'ready' && team.length > 0 && (
+              <div className="flex items-baseline gap-3">
+                <span className="font-hero" style={{ fontSize: 52, color:'var(--text)' }}>{team.length}</span>
+                <span className="text-xs font-bold uppercase" style={{ letterSpacing:'0.16em', color:'var(--text3)' }}>people on the bench</span>
               </div>
-              <div style={{fontFamily:'Space Grotesk,sans-serif',fontWeight:800,fontSize:isMob?13:15,color:'var(--text)',marginBottom:3,lineHeight:1.2}}>{activeMember.name}</div>
-              <div style={{display:'inline-block',padding:'4px 10px',borderRadius:100,fontSize:9,fontWeight:700,letterSpacing:'0.5px',marginBottom:6,background:`${activeAccent}14`,color:activeAccent,lineHeight:1.4}}>{activeMember.role}</div>
-              <div style={{display:'flex',gap:5,justifyContent:'center',marginBottom:7}}>
-                {activeMember.linkedin&&<a href={activeMember.linkedin} target="_blank" rel="noopener noreferrer" style={{width:26,height:26,borderRadius:7,display:'flex',alignItems:'center',justifyContent:'center',background:`${activeAccent}14`,color:activeAccent,border:`1px solid ${activeAccent}28`,transition:'all 0.2s'}} onMouseEnter={e=>{(e.currentTarget as HTMLAnchorElement).style.background=activeAccent;(e.currentTarget as HTMLAnchorElement).style.color='#fff';}} onMouseLeave={e=>{(e.currentTarget as HTMLAnchorElement).style.background=`${activeAccent}14`;(e.currentTarget as HTMLAnchorElement).style.color=activeAccent;}}><Linkedin style={{width:11,height:11}}/></a>}
-                {activeMember.instagram&&<a href={activeMember.instagram} target="_blank" rel="noopener noreferrer" style={{width:26,height:26,borderRadius:7,display:'flex',alignItems:'center',justifyContent:'center',background:`${activeAccent}14`,color:activeAccent,border:`1px solid ${activeAccent}28`,transition:'all 0.2s'}} onMouseEnter={e=>{(e.currentTarget as HTMLAnchorElement).style.background=activeAccent;(e.currentTarget as HTMLAnchorElement).style.color='#fff';}} onMouseLeave={e=>{(e.currentTarget as HTMLAnchorElement).style.background=`${activeAccent}14`;(e.currentTarget as HTMLAnchorElement).style.color=activeAccent;}}><Instagram style={{width:11,height:11}}/></a>}
-                {activeMember.email&&<a href={`mailto:${activeMember.email}`} style={{width:26,height:26,borderRadius:7,display:'flex',alignItems:'center',justifyContent:'center',background:`${activeAccent}14`,color:activeAccent,border:`1px solid ${activeAccent}28`,transition:'all 0.2s'}} onMouseEnter={e=>{(e.currentTarget as HTMLAnchorElement).style.background=activeAccent;(e.currentTarget as HTMLAnchorElement).style.color='#fff';}} onMouseLeave={e=>{(e.currentTarget as HTMLAnchorElement).style.background=`${activeAccent}14`;(e.currentTarget as HTMLAnchorElement).style.color=activeAccent;}}><Mail style={{width:11,height:11}}/></a>}
-              </div>
-              <button onClick={()=>setSelected(active)}
-                style={{padding:'6px 16px',borderRadius:100,border:'none',cursor:'pointer',fontSize:10,fontWeight:700,color:'#fff',background:`linear-gradient(135deg,${activeAccent},${activeAccent}bb)`,boxShadow:`0 4px 14px ${activeAccent}44`,transition:'transform 0.2s'}}
-                onMouseEnter={e=>(e.currentTarget as HTMLButtonElement).style.transform='scale(1.05)'}
-                onMouseLeave={e=>(e.currentTarget as HTMLButtonElement).style.transform='scale(1)'}>
-                View Profile →
-              </button>
-            </div>
-          )}
+            )}
+          </div>
         </div>
 
-        {/* Orbit nodes */}
-        {team.map((m,i)=>{
-          const p=positions[i];
-          if(!p)return null;
-          const isAct=i===active;
-          const accent=ac(i);
-          const fo=floats[i]||{x:0,y:0,dur:4};
-          const D=NR*2;
-          return(
-            <div key={i}>
-              <style>{`@keyframes nf${i%12}{0%,100%{transform:translate(0,0)}50%{transform:translate(${fo.x.toFixed(0)}px,${fo.y.toFixed(0)}px)}}`}</style>
-              <div className="nbtn"
-                onClick={e=>{e.stopPropagation();setActive(prev=>prev===i?null:i);}}
-                style={{position:'absolute',left:p.x-NR,top:p.y-NR,width:D,height:D,zIndex:isAct?15:5,
-                  animation:isAct?'none':`nf${i%12} ${fo.dur}s ease-in-out infinite ${i*0.18}s, nIn 0.5s ${i*0.06}s cubic-bezier(.16,1,.3,1) both`,
-                  transform:isAct?'scale(1.2)':'scale(1)'}}>
-                {/* ring */}
-                <div style={{position:'absolute',inset:0,borderRadius:'50%',border:`2.5px solid ${isAct?accent:'rgba(15,13,10,0.1)'}`,boxShadow:isAct?`0 0 16px ${accent}50`:'none',transition:'border-color 0.35s,box-shadow 0.35s'}}/>
-                {/* photo */}
-                <div style={{position:'absolute',inset:3,borderRadius:'50%',overflow:'hidden',filter:isAct?'none':'grayscale(30%) brightness(0.88)',transition:'filter 0.35s'}}>
-                  {m.image
-                    ?<img src={m.image} alt={m.name} style={{width:'100%',height:'100%',objectFit:'cover',objectPosition:'top'}}/>
-                    :<div style={{width:'100%',height:'100%',display:'flex',alignItems:'center',justifyContent:'center',background:m.placeholderBg,fontFamily:'Space Grotesk,sans-serif',fontWeight:900,fontSize:NR*0.38,color:'rgba(15,13,10,0.18)'}}>{m.initial}</div>
-                  }
+        {status === 'loading' && (
+          <div className="team-wall grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6" aria-busy="true" aria-label="Loading team">
+            {[0,1,2,3].map(i => <div key={i} className="rounded-3xl animate-pulse" style={{ aspectRatio:'3 / 4', background:'var(--bg2)' }} />)}
+          </div>
+        )}
+
+        {status === 'error' && (
+          <div className="text-center py-16 rounded-3xl" style={{ background:'var(--bg2)', border:'1px solid var(--border)' }}>
+            <p className="font-grotesk font-bold text-lg" style={{ color:'var(--text)' }}>The team could not be loaded</p>
+            <p className="text-sm mt-1" style={{ color:'var(--text3)' }}>Please check your connection and reload the page.</p>
+          </div>
+        )}
+
+        {status === 'ready' && (
+          <div className="team-wall grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6 pb-14">
+            {team.map((m, i) => (
+              <button
+                key={m.name + i} type="button" onClick={() => setSelected(i)}
+                aria-label={`${m.name}, ${m.role} — view profile`}
+                className={`member-card reveal rd${(i % 4) + 1} group relative block w-full text-left rounded-3xl overflow-hidden`}
+                style={{ aspectRatio:'3 / 4', background: m.placeholderBg, border:'4px solid var(--ink)', boxShadow:'6px 6px 0 var(--ink)', cursor:'pointer' }}
+              >
+                {m.image ? (
+                  <img src={m.image} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover object-top" />
+                ) : (
+                  <span aria-hidden className="absolute inset-0 flex items-center justify-center font-hero"
+                    style={{ fontSize: 120, color:'rgba(255,255,255,0.14)' }}>{m.initial}</span>
+                )}
+
+                {/* number */}
+                <span aria-hidden className="absolute top-3 left-4 font-hero" style={{ fontSize: 22, color:'#fff', textShadow:'0 2px 10px rgba(0,0,0,0.5)' }}>
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                {m.category && (
+                  <span className="absolute top-3.5 right-3 px-2.5 py-1 rounded-full text-[9px] font-bold tracking-[1.5px]"
+                    style={{ background:'var(--orange)', color:'var(--ink)' }}>
+                    {m.category.toUpperCase()}
+                  </span>
+                )}
+
+                {/* name plate */}
+                <div className="absolute inset-x-0 bottom-0 p-4 lg:p-5 pt-16"
+                  style={{ background:'linear-gradient(to top, rgba(0,0,0,0.9), rgba(0,0,0,0.55) 55%, transparent)' }}>
+                  <div className="card-bar h-[3px] w-12 mb-3 rounded-full" style={{ background:'var(--orange)' }} />
+                  <div className="font-grotesk font-bold text-white leading-tight" style={{ fontSize:'clamp(15px,1.6vw,20px)' }}>{m.name}</div>
+                  <div className="text-xs mt-1" style={{ color:'var(--orange)' }}>{m.role}</div>
+                  <div className="card-cta text-[11px] font-bold uppercase mt-3 text-white" style={{ letterSpacing:'0.14em' }}>View profile →</div>
                 </div>
-                {/* name */}
-                <div style={{position:'absolute',left:'50%',transform:'translateX(-50%)',
-                  top:p.y<SH/2?'105%':'auto',bottom:p.y>=SH/2?'105%':'auto',
-                  marginTop:p.y<SH/2?4:0,marginBottom:p.y>=SH/2?4:0,
-                  whiteSpace:'nowrap',fontSize:isMob?9:10,fontWeight:700,
-                  color:isAct?accent:'var(--text3)',transition:'color 0.3s',
-                  textShadow:'0 1px 4px rgba(255,255,255,0.9)'}}>
-                  {m.name.split(' ')[0]}
-                </div>
-              </div>
-            </div>
-          );
-        })}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
-      {selected!==null&&<MemberPopup member={team[selected]} idx={selected} onClose={()=>setSelected(null)}/>}
+      {selected !== null && <MemberPopup member={team[selected]} idx={selected} onClose={() => setSelected(null)} />}
     </section>
   );
 }

@@ -65,10 +65,10 @@ export default function Projects() {
             style={{ fontSize: 'clamp(32px,4.5vw,56px)', color: 'var(--text)', lineHeight: 1.08 }}
           >
             Projects we've<br />
-            <span style={{ color: 'var(--orange)' }}>built &amp; delivered.</span>
+            <span style={{ color: 'var(--orange)' }}>built in-house.</span>
           </h2>
           <p className="text-sm leading-relaxed max-w-lg" style={{ color: 'var(--text3)' }}>
-            A look at the work that has left our bench — hardware, software, 3D design and more.
+            A look at what we have been building — hardware, software, 3D design and more.
           </p>
         </div>
 
@@ -121,7 +121,7 @@ export default function Projects() {
                 )}
                 {/* name strip so the photo is identifiable; everything else is on the project page */}
                 <div className='absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 px-4 pt-10 pb-3'
-                  style={{ background: 'linear-gradient(to top, rgba(15,13,10,0.82), transparent)' }}>
+                  style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.85), transparent)' }}>
                   <span className='font-grotesk font-bold text-base text-white leading-tight'>{p.title}</span>
                   <ArrowRight className='w-4 h-4 flex-shrink-0 mb-0.5 text-white' />
                 </div>
@@ -132,22 +132,21 @@ export default function Projects() {
 
         {/* Empty / error */}
         {((status === 'ready' && shown.length === 0) || status === 'error') && (
-          <div className="text-center py-16 px-6 rounded-2xl" style={{ background: 'var(--bg2)', border: '1px solid var(--border)' }}>
+          <div className="kcard text-center py-16 px-6 rounded-2xl" style={{ background: 'var(--bg2)' }}>
             <p className="font-grotesk font-bold text-lg mb-1" style={{ color: 'var(--text)' }}>
-              {status === 'error' ? 'Projects could not be loaded' : 'Projects coming soon'}
+              {status === 'error' ? 'Projects could not be loaded' : 'New projects available soon'}
             </p>
             <p className="text-sm mb-6" style={{ color: 'var(--text3)' }}>
               {status === 'error'
                 ? 'Please check your connection and reload the page.'
-                : 'We are adding our delivered projects here. Until then, tell us what you want to build.'}
+                : 'We are getting our projects ready to show here. Until then, tell us what you want to build.'}
             </p>
             <Link
               to="/contact"
-              className="inline-flex items-center gap-2 text-white font-bold text-sm tracking-wide transition-all duration-300 hover:-translate-y-0.5"
+              className="kbtn inline-flex items-center gap-2 font-extrabold text-sm tracking-wide"
               style={{
-                padding: '12px 28px', borderRadius: '10px',
-                background: 'linear-gradient(135deg,var(--orange),var(--orange2))',
-                boxShadow: '0 6px 24px rgba(249,115,22,0.3)',
+                padding: '12px 26px', borderRadius: 14, color: 'var(--ink)',
+                background: 'var(--orange)',
               }}
             >
               Get in Touch <ArrowUpRight className="w-4 h-4" />

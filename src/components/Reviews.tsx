@@ -3,12 +3,15 @@ import { useState, useEffect, useRef } from 'react';
 import { collection, addDoc, query, orderBy, onSnapshot, Timestamp } from 'firebase/firestore';
 import { Link } from 'react-router-dom';
 import { db } from '../firebase';
+import { useServices, shortName } from '../useServices';
 
 export default function Reviews() {
   const [form, setForm]     = useState({ name:'', mobile:'', category:[] as string[], rating:5, comment:'' });
   const [reviews, setReviews] = useState<any[]>([]);
   const [sent, setSent]     = useState(false);
   const [paused, setPaused] = useState(false);
+  const services = useServices();                       // live from Firestore
+  const ticker   = services.map(s => shortName(s.title).toUpperCase());
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -52,8 +55,7 @@ export default function Reviews() {
       {/* Service marquee */}
       <div className="overflow-hidden py-3" style={{ background:'var(--orange)', borderTop:'1px solid rgba(0,0,0,0.1)' }}>
         <div className="inline-flex gap-10 whitespace-nowrap marquee-track">
-          {['HARDWARE','WEB DEV','APP DEV','3D DESIGN','3D PRINT','DOCUMENTATION','PATENT','POSTER','TRAINING',
-            'HARDWARE','WEB DEV','APP DEV','3D DESIGN','3D PRINT','DOCUMENTATION','PATENT','POSTER','TRAINING'].map((s,i) => (
+          {[...ticker, ...ticker, ...ticker].map((s,i) => (
             <span key={i} className="inline-flex items-center gap-3 text-white text-[10px] font-bold tracking-[2px]">
               <span className="opacity-60">✦</span> {s}
             </span>
@@ -117,8 +119,8 @@ export default function Reviews() {
                       <div className="flex gap-0.5 mb-3">
                         {[...Array(5)].map((_,j) => (
                           <Star key={j} className="w-3.5 h-3.5"
-                            fill={j<r.rating?'#f97316':'transparent'}
-                            stroke={j<r.rating?'#f97316':'#d1d5db'}/>
+                            fill={j<r.rating?'#ff6b1a':'transparent'}
+                            stroke={j<r.rating?'#ff6b1a':'rgba(255,255,255,0.3)'}/>
                         ))}
                       </div>
                       {/* Comment — fixed 3 lines */}
@@ -192,7 +194,7 @@ export default function Reviews() {
                   <div className="relative pl-6">
                     <Briefcase className="absolute left-0 top-0.5 w-3.5 h-3.5" style={{ color:'var(--text3)' }}/>
                     <div className="grid grid-cols-2 gap-2">
-                      {['Hardware','Website Development','App Development','3D Design','3D Printing','Documentation','Patent Documentation','Poster Design','Hands-on Training','Education & Training','Other'].map(cat => (
+                      {[...services.map(s => s.title), 'Other'].map(cat => (
                         <label key={cat} className="flex items-center gap-2 cursor-pointer">
                           <input type="checkbox" checked={form.category.includes(cat)}
                             onChange={()=>{const cats=form.category.includes(cat)?form.category.filter(c=>c!==cat):[...form.category,cat];setForm({...form,category:cats});}}
@@ -211,7 +213,7 @@ export default function Reviews() {
                   {[1,2,3,4,5].map(s=>(
                     <button key={s} type="button" onClick={()=>setForm({...form,rating:s})}
                       className="transition-transform duration-150 hover:scale-125">
-                      <Star className="w-7 h-7" fill={s<=form.rating?'#f97316':'transparent'} stroke={s<=form.rating?'#f97316':'#d1d5db'}/>
+                      <Star className="w-7 h-7" fill={s<=form.rating?'#ff6b1a':'transparent'} stroke={s<=form.rating?'#ff6b1a':'rgba(255,255,255,0.3)'}/>
                     </button>
                   ))}
                 </div>

@@ -1,26 +1,32 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
+  /* KITE look, dark theme: the app's dark palette, black outlines, one orange. */
   :root {
-    --bg:        #f5f3f0;
-    --bg2:       #ffffff;
-    --bg3:       #eeebe6;
-    --bg4:       #e8e4de;
-    --orange:    #f97316;
-    --orange2:   #ea6c0a;
-    --orange3:   #fff0e6;
-    --orange4:   #ffd9b8;
-    --text:      #0f0d0a;
-    --text2:     #3d3830;
-    --text3:     #8a7f72;
-    --border:    rgba(15,13,10,0.08);
-    --border2:   rgba(249,115,22,0.25);
-    --card:      #ffffff;
-    --card2:     #faf8f5;
+    --bg:        #262626;                 /* page */
+    --bg2:       #343434;                 /* cards (app: card) */
+    --bg-alt:    #2E2E2E;                 /* alternate band (app: modal) */
+    --bg3:       #2A2A2A;                 /* inputs (app: panel) */
+    --bg4:       #3B3B3B;                 /* app: tab */
+    --orange:    #FF6A00;
+    --orange2:   #D86500;
+    --orange3:   rgba(255,106,0,0.16);    /* orange tint */
+    --orange4:   #0D0D0D;                 /* pill outline = ink */
+    --text:      #FFFFFF;
+    --text2:     #E8E8E8;
+    --text3:     #B0B0B0;
+    --border:    #0D0D0D;
+    --border2:   #0D0D0D;
+    --card:      #343434;
+    --card2:     #3B3B3B;
+    --ink:       #0D0D0D;                 /* outlines, shadows, darkest blocks */
+    --paper:     #FFFFFF;
+    --press:     0 5px 0 #0D0D0D;         /* hard shadow under pressable things */
+    color-scheme: dark;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -29,13 +35,15 @@
     @apply antialiased;
     background: var(--bg);
     color: var(--text);
-    font-family: 'Inter', sans-serif;
+    font-family: 'Nunito', system-ui, sans-serif;
     overflow-x: hidden;
   }
 }
 
 @layer utilities {
-  .font-grotesk { font-family: 'Space Grotesk', sans-serif; }
+  .font-grotesk { font-family: 'Nunito', system-ui, sans-serif; font-weight: 800; }
+  /* wide, heavy display face for the big hero word and section titles */
+  .font-hero { font-family: 'Nunito', system-ui, sans-serif; font-weight: 900; letter-spacing: -0.02em; line-height: 0.92; }
 
   /* Orange gradient text */
   .orange-text {
@@ -46,10 +54,10 @@
   }
 
   /* Shadows */
-  .shadow-orange   { box-shadow: 0 8px 30px rgba(249,115,22,0.25); }
-  .shadow-orange-lg{ box-shadow: 0 20px 60px rgba(249,115,22,0.2); }
-  .shadow-card     { box-shadow: 0 2px 16px rgba(15,13,10,0.07); }
-  .shadow-card-lg  { box-shadow: 0 8px 40px rgba(15,13,10,0.1); }
+  .shadow-orange   { box-shadow: 0 8px 30px rgba(255,107,26,0.3); }
+  .shadow-orange-lg{ box-shadow: 0 20px 60px rgba(255,107,26,0.28); }
+  .shadow-card     { box-shadow: 0 2px 16px rgba(0,0,0,0.5); }
+  .shadow-card-lg  { box-shadow: 0 12px 48px rgba(0,0,0,0.6); }
 
   /* Marquee */
   .marquee-track { animation: marquee 25s linear infinite; }
@@ -113,11 +121,44 @@
 
   /* Hover card lift */
   .card-hover {
-    transition: transform .35s cubic-bezier(.16,1,.3,1), box-shadow .35s ease, border-color .35s ease;
+    border-width: 3px !important; border-color: var(--ink) !important;
+    box-shadow: 5px 5px 0 var(--ink);
+    transition: transform .25s cubic-bezier(.34,1.56,.64,1), box-shadow .25s ease;
   }
-  .card-hover:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 16px 48px rgba(15,13,10,0.12);
-    border-color: var(--border2) !important;
-  }
+  .card-hover:hover { transform: translate(-3px,-3px); box-shadow: 8px 8px 0 var(--ink); }
 }
+/* ── Floating service cards (hero) ── */
+.float-card {
+  --mx: 0; --my: 0;
+  transform:
+    translate3d(calc(var(--mx) * var(--d) * 46px), calc(var(--my) * var(--d) * 36px), calc(var(--d) * 60px))
+    rotate(var(--r));
+  animation-name: cardBob; animation-timing-function: ease-in-out; animation-iteration-count: infinite;
+  transition: transform .5s cubic-bezier(.16,1,.3,1);
+}
+.float-card > div { animation: inherit; animation-name: cardBobInner; }
+.float-card:hover > div { transform: translateY(-6px) scale(1.06) rotate(calc(var(--r) * -1)); }
+.float-card:focus-visible { outline: 2px solid var(--orange); outline-offset: 4px; border-radius: 18px; }
+@keyframes cardBobInner { 0%,100% { translate: 0 0; } 50% { translate: 0 -14px; } }
+@keyframes cardBob { from {} to {} }
+
+input::placeholder, textarea::placeholder { color: #7d776f; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .reveal, .reveal-l, .reveal-r { opacity: 1; transform: none; }
+}
+
+/* ── KITE look ── */
+/* tailwind's 1px .border becomes the app's chunky outline */
+.border { border-width: 3px; }
+
+/* chunky pressable button */
+.kbtn { border: 3px solid var(--ink) !important; box-shadow: var(--press) !important;
+  transition: transform .1s ease, box-shadow .1s ease, filter .15s ease !important; }
+.kbtn:hover { filter: brightness(1.06); transform: translateY(-2px) !important; box-shadow: 0 7px 0 var(--ink) !important; }
+.kbtn:active { transform: translateY(4px) !important; box-shadow: 0 1px 0 var(--ink) !important; }
+
+/* outlined card with a hard shadow */
+.kcard { border: 3px solid var(--ink) !important; box-shadow: 6px 6px 0 var(--ink) !important; }
+

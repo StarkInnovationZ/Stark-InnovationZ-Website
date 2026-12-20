@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { collection, getDocs, query, orderBy } from 'firebase/firestore';
 import { db } from '../firebase';
+import { serviceImage } from '../useServices';
 import Reviews from './Reviews';
 
 /* ── per-service config ── */
@@ -11,6 +12,7 @@ const CFG: Record<string, { icon: React.ElementType; accent: string; light: stri
   'Website Development':  { icon: Globe,         accent: '#3b82f6', light: '#eff6ff', dark: '#1e3a8a', emoji: '🌐', tag: 'Web' },
   'App Development':      { icon: Smartphone,    accent: '#10b981', light: '#ecfdf5', dark: '#064e3b', emoji: '📲', tag: 'Mobile' },
   '3D Design':            { icon: Box,           accent: '#8b5cf6', light: '#f5f3ff', dark: '#4c1d95', emoji: '🧊', tag: 'Design' },
+  'CAD Design':           { icon: Box,           accent: '#8b5cf6', light: '#f5f3ff', dark: '#4c1d95', emoji: '📐', tag: 'Design' },
   '3D Printing':          { icon: Printer,       accent: '#f43f5e', light: '#fff1f2', dark: '#881337', emoji: '🖨️', tag: 'Fabrication' },
   'Documentation':        { icon: FileText,      accent: '#f59e0b', light: '#fffbeb', dark: '#78350f', emoji: '📋', tag: 'Technical' },
   'Patent Documentation': { icon: Shield,        accent: '#0ea5e9', light: '#f0f9ff', dark: '#0c4a6e', emoji: '🛡️', tag: 'Legal' },
@@ -105,7 +107,8 @@ export default function Services() {
       setServices(snap.docs.map((d, i) => {
         const data = d.data();
         const cfg  = CFG[data.Title] ?? getFallback(i);
-        return { ...cfg, title: data.Title, description: data.Description, idx: i };
+        /* one accent for the whole site: black · orange · white */
+        return { ...cfg, accent: '#ff6b1a', light: 'rgba(255,107,26,0.1)', title: data.Title, description: data.Description, image: serviceImage(data.Title, data.Image), idx: i };
       }));
     });
   }, []);
@@ -166,7 +169,7 @@ export default function Services() {
           100% { background-position: 200% center; }
         }
         .shimmer-text {
-          background: linear-gradient(90deg, var(--orange), #ec4899, #8b5cf6, #3b82f6, var(--orange));
+          background: linear-gradient(90deg, var(--orange), #ffffff, var(--orange2), #ffffff, var(--orange));
           background-size: 200% auto;
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
@@ -209,13 +212,13 @@ export default function Services() {
       {/* ── Background floating orbs ── */}
       <div aria-hidden className="fixed inset-0 pointer-events-none overflow-hidden z-0">
         <div style={{ position:'absolute', top:'10%', left:'-5%', width:400, height:400,
-          background:'var(--orange)', borderRadius:'50%', filter:'blur(120px)', opacity:0.06,
+          background:'var(--orange)', borderRadius:'50%', filter:'blur(120px)', opacity:0.12,
           animation:'orb1 16s ease-in-out infinite' }} />
         <div style={{ position:'absolute', top:'50%', right:'-8%', width:350, height:350,
-          background:'#8b5cf6', borderRadius:'50%', filter:'blur(120px)', opacity:0.05,
+          background:'var(--orange)', borderRadius:'50%', filter:'blur(120px)', opacity:0.07,
           animation:'orb2 20s ease-in-out infinite 3s' }} />
         <div style={{ position:'absolute', bottom:'5%', left:'30%', width:300, height:300,
-          background:'#3b82f6', borderRadius:'50%', filter:'blur(120px)', opacity:0.04,
+          background:'#ffffff', borderRadius:'50%', filter:'blur(120px)', opacity:0.04,
           animation:'orb3 14s ease-in-out infinite 6s' }} />
       </div>
 
@@ -241,7 +244,7 @@ export default function Services() {
 
             {/* right side stats */}
             <div className="flex gap-6 lg:pb-2">
-              {[['10+','Services'],['100+','Projects'],['24/7','Support']].map(([n,l]) => (
+              {[[services.length ? String(services.length) : '—','Services'],['100+','Projects'],['100%','Dedicated support']].map(([n,l]) => (
                 <div key={l} className="text-center">
                   <div className="font-grotesk font-black text-2xl" style={{ color:'var(--text)' }}>{n}</div>
                   <div className="text-[10px] tracking-[1.5px] mt-0.5" style={{ color:'var(--text3)' }}>{l}</div>
@@ -251,7 +254,7 @@ export default function Services() {
           </div>
 
           {/* thin separator */}
-          <div className="mt-8 h-px" style={{ background:'linear-gradient(90deg,var(--orange),#ec4899,#8b5cf6,transparent)' }} />
+          <div className="mt-8 h-px" style={{ background:'linear-gradient(90deg,var(--orange),#ffffff,transparent)' }} />
         </div>
 
         {/* ── BENTO GRID ── */}
@@ -270,19 +273,31 @@ export default function Services() {
                 className={`${span} rounded-3xl p-6 card-in`}
                 style={{
                   animationDelay: `${i * 0.07}s`,
-                  background: isActive ? svc.light : 'var(--bg2)',
-                  border: `1.5px solid ${isActive ? svc.accent + '44' : 'var(--border)'}`,
+                  background: 'var(--bg2)',
+                  border: '3px solid var(--ink)',
                   boxShadow: isActive
-                    ? `0 20px 60px ${svc.accent}28, inset 0 1px 0 rgba(255,255,255,0.6)`
-                    : '0 2px 16px rgba(15,13,10,0.06), inset 0 1px 0 rgba(255,255,255,0.5)',
+                    ? '8px 8px 0 var(--ink)'
+                    : '5px 5px 0 var(--ink)',
                   transition: 'background 0.35s, border-color 0.35s, box-shadow 0.35s',
                 }}
                 onMouseEnter={() => setActive(i)}
                 onMouseLeave={() => setActive(null)}
               >
+                {/* photo layer — full brightness; a dark fade sits only behind the text */}
+                {svc.image && (
+                  <div aria-hidden className="absolute inset-0 pointer-events-none" style={{ borderRadius: 'inherit', overflow: 'hidden' }}>
+                    <img src={svc.image} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover"
+                      style={{ transform: isActive ? 'scale(1.06)' : 'scale(1)', transition: 'transform .8s cubic-bezier(.16,1,.3,1)' }} />
+                    <div className="absolute inset-0"
+                      style={{ background: wide
+                        ? 'linear-gradient(to right, rgba(18,18,18,0.92) 0%, rgba(18,18,18,0.72) 42%, rgba(18,18,18,0) 78%)'
+                        : 'linear-gradient(to top, rgba(18,18,18,0.94) 0%, rgba(18,18,18,0.7) 34%, rgba(18,18,18,0) 70%)' }} />
+                  </div>
+                )}
+
                 {/* ── BIG card (first) ── */}
                 {big && (
-                  <div className="h-full flex flex-col justify-between">
+                  <div className="relative h-full flex flex-col justify-between">
                     {/* top row */}
                     <div className="flex items-start justify-between">
                       {/* icon with ring */}
@@ -308,12 +323,6 @@ export default function Services() {
                       </div>
                     </div>
 
-                    {/* emoji watermark */}
-                    <div className="absolute right-4 top-1/2 -translate-y-1/2 text-[120px] select-none pointer-events-none opacity-[0.07]
-                      transition-all duration-500"
-                      style={{ filter:'grayscale(10%)', transform: isActive ? 'translateY(-50%) scale(1.1) rotate(8deg)' : 'translateY(-50%)' }}>
-                      {svc.emoji}
-                    </div>
 
                     {/* bottom */}
                     <div>
@@ -332,7 +341,7 @@ export default function Services() {
 
                 {/* ── WIDE card ── */}
                 {wide && !big && (
-                  <div className="h-full flex items-center gap-6">
+                  <div className="relative h-full flex items-center gap-6">
                     <div className="relative flex-shrink-0">
                       <div className="w-14 h-14 rounded-2xl flex items-center justify-center"
                         style={{
@@ -354,16 +363,12 @@ export default function Services() {
                         {svc.description}
                       </p>
                     </div>
-                    <div className="flex-shrink-0 text-4xl transition-transform duration-500"
-                      style={{ transform: isActive ? 'rotate(10deg) scale(1.15)' : 'none' }}>
-                      {svc.emoji}
-                    </div>
                   </div>
                 )}
 
                 {/* ── NORMAL card ── */}
                 {!big && !wide && (
-                  <div className="h-full flex flex-col justify-between">
+                  <div className="relative h-full flex flex-col justify-between">
                     <div className="flex items-start justify-between mb-3">
                       <div className="w-11 h-11 rounded-xl flex items-center justify-center"
                         style={{
@@ -372,10 +377,6 @@ export default function Services() {
                         }}>
                         <Icon className="w-5 h-5" style={{ color: svc.accent }} />
                       </div>
-                      <span className="text-2xl transition-transform duration-400"
-                        style={{ transform: isActive ? 'rotate(12deg) scale(1.2)' : 'none' }}>
-                        {svc.emoji}
-                      </span>
                     </div>
 
                     <div>
@@ -423,14 +424,15 @@ export default function Services() {
       {/* ── DARK CTA ── */}
       <div className="max-w-7xl mx-auto px-5 lg:px-10 pb-20 reveal">
         <div className="relative overflow-hidden rounded-3xl" style={{
-          background:'linear-gradient(135deg,#0f0d0a 0%,#1c1209 50%,#0f0d0a 100%)',
-          boxShadow:'0 32px 80px rgba(15,13,10,0.25)',
+          background:'linear-gradient(135deg,#322e2a 0%,#45301e 50%,#322e2a 100%)',
+          border:'1px solid var(--orange4)',
+          boxShadow:'0 32px 80px rgba(0,0,0,0.35)',
         }}>
           {/* glow blobs inside CTA */}
           <div style={{ position:'absolute',top:'-20%',left:'20%',width:300,height:300,
             borderRadius:'50%',background:'var(--orange)',filter:'blur(80px)',opacity:0.12,pointerEvents:'none' }} />
           <div style={{ position:'absolute',bottom:'-20%',right:'15%',width:250,height:250,
-            borderRadius:'50%',background:'#8b5cf6',filter:'blur(80px)',opacity:0.1,pointerEvents:'none' }} />
+            borderRadius:'50%',background:'#ffffff',filter:'blur(80px)',opacity:0.06,pointerEvents:'none' }} />
 
           <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-8 px-10 py-14">
             <div>
