@@ -92,13 +92,13 @@ export default function Footer() {
             © {new Date().getFullYear()} STARK INNOVATIONZ. ALL RIGHTS RESERVED.
           </span>
           <div className="flex gap-5">
-            {['Privacy Policy', 'Terms of Service'].map(t => (
-              <button key={t} className="text-[10px] bg-transparent border-none cursor-pointer transition-colors duration-200"
-                style={{ color: 'rgba(245,243,240,0.5)' }}
-                onMouseEnter={e => (e.currentTarget.style.color = 'rgba(245,243,240,0.7)')}
-                onMouseLeave={e => (e.currentTarget.style.color = 'rgba(245,243,240,0.5)')}>
-                {t}
-              </button>
+            {[{ label: 'Privacy Policy', to: '/terms#privacy' }, { label: 'Terms & Conditions', to: '/terms' }].map(t => (
+              <Link key={t.label} to={t.to} className="text-[11px] transition-colors duration-200"
+                style={{ color: 'rgba(245,243,240,0.6)' }}
+                onMouseEnter={e => (e.currentTarget.style.color = '#FF6A00')}
+                onMouseLeave={e => (e.currentTarget.style.color = 'rgba(245,243,240,0.6)')}>
+                {t.label}
+              </Link>
             ))}
           </div>
         </div>
