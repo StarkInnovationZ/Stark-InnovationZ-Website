@@ -57,7 +57,15 @@
     .item .meta { font-size: 12px; color: var(--text3); margin: 2px 0 8px; }
     .pill { display: inline-block; padding: 2px 8px; border-radius: 99px; background: var(--orange3); color: var(--orange2); font-weight: 700; font-size: 11px; }
     .hidden { display: none !important; }
-    #login { max-width: 420px; margin: 60px auto; }
+    .help { font-size: 12.5px; color: var(--text3); margin-top: 8px; line-height: 1.7; }
+    .help code { background: var(--bg3); padding: 1px 6px; border-radius: 5px; font-size: 12px; }
+    .step { border: 1px solid var(--border); border-radius: 12px; padding: 4px 14px 14px; margin-top: 12px; background: var(--bg); }
+    .step-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+    .step-head strong { font-family: 'Space Grotesk', sans-serif; }
+    .step-head .tools { display: flex; gap: 6px; }
+    .step-head button { padding: 5px 10px; font-size: 12px; }
+    .section-label { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--border); font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 700; }
+
   </style>
 </head>
 <body>
@@ -82,7 +90,7 @@
     <div class="top">
       <div>
         <h1>Projects <span>Admin</span></h1>
-        <p class="muted">Signed in as <span id="who"></span> · saved projects appear on the website's Projects page right away.</p>
+        <p class="muted">Signed in as <span id="who"></span> · what you save here shows on the website right away.</p>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <a class="btn-plain link" style="padding:11px 18px;border-radius:10px" target="_blank" rel="noopener"
@@ -91,7 +99,7 @@
       </div>
     </div>
 
-    <div class="grid">
+    <div class="grid" id="tab-projects">
       <!-- form -->
       <form id="projectForm" class="card">
         <h2 id="formTitle" style="font-size:20px">Add a project</h2>
@@ -99,8 +107,8 @@
         <label for="title">Title</label>
         <input id="title" required maxlength="80" placeholder="Smart Irrigation System" />
 
-        <label for="description">Description</label>
-        <textarea id="description" maxlength="400" placeholder="What it does, in one or two lines"></textarea>
+        <label for="description">Intro / description</label>
+        <textarea id="description" maxlength="3000" placeholder="What it is and why you built it. The first lines show on the project card."></textarea>
 
         <div class="row">
           <div>
@@ -128,6 +136,20 @@
 
         <label for="docLink">Google Doc link <small>(optional — an "Open Document" button on the project page)</small></label>
         <input id="docLink" placeholder="In the Doc: Share → Anyone with the link → Copy link" />
+
+        <div class="section-label">Build guide <small class="muted" style="font-weight:500">(optional — shown on the project page like a step-by-step guide)</small></div>
+
+        <label for="supplies">Supplies <small>(one item per line)</small></label>
+        <textarea id="supplies" placeholder="ESP32 dev board&#10;2 × N20 gear motors&#10;3D-printed chassis (PLA)"></textarea>
+
+        <div id="steps"></div>
+        <div class="actions" style="margin-top:12px">
+          <button class="btn-plain" type="button" id="addStep">+ Add step</button>
+        </div>
+        <div class="help">
+          In step text: blank line = new paragraph · <code>- point</code> bullets · <code>1. item</code> numbered ·
+          <code>**bold**</code> · links are clickable. Photos: one Drive photo link per line.
+        </div>
 
         <div class="actions">
           <button class="btn" type="submit" id="saveBtn">Add project</button>
@@ -325,10 +347,72 @@
     }
   }
 
+  /* ── Build guide: steps editor ── */
+  function renumberSteps() {
+    [...$('steps').children].forEach((el, i) => { el.querySelector('.step-no').textContent = 'Step ' + (i + 1); });
+  }
+  function addStep(data = {}) {
+    const box = document.createElement('div');
+    box.className = 'step';
+    box.innerHTML = `
+      <div class="step-head">
+        <strong class="step-no"></strong>
+        <span class="tools">
+          <button type="button" class="btn-plain" data-act="up" aria-label="Move step up">↑</button>
+          <button type="button" class="btn-plain" data-act="down" aria-label="Move step down">↓</button>
+          <button type="button" class="btn-danger" data-act="del">Remove</button>
+        </span>
+      </div>
+      <label>Step title</label>
+      <input class="s-title" maxlength="120" placeholder="Print the chassis" />
+      <label>Photos <small>(Drive photo links, one per line)</small></label>
+      <textarea class="s-images" style="min-height:64px" placeholder="https://drive.google.com/file/d/…"></textarea>
+      <label>What to do</label>
+      <textarea class="s-text" style="min-height:120px" placeholder="Explain this step…"></textarea>`;
+    box.querySelector('.s-title').value = data.Title || '';
+    box.querySelector('.s-images').value = (data.Images || []).join('\n');
+    box.querySelector('.s-text').value = data.Text || '';
+    box.addEventListener('click', e => {
+      const act = e.target.closest('button')?.dataset.act;
+      if (!act) return;
+      if (act === 'del') {
+        const filled = box.querySelector('.s-title').value || box.querySelector('.s-text').value || box.querySelector('.s-images').value;
+        if (filled && !confirm('Remove this step?')) return;
+        box.remove();
+      }
+      if (act === 'up' && box.previousElementSibling) box.parentNode.insertBefore(box, box.previousElementSibling);
+      if (act === 'down' && box.nextElementSibling) box.parentNode.insertBefore(box.nextElementSibling, box);
+      renumberSteps();
+    });
+    $('steps').appendChild(box);
+    renumberSteps();
+    return box;
+  }
+  $('addStep').addEventListener('click', () => addStep().querySelector('.s-title').focus());
+
+  /* steps → Firestore shape; an error names the step to fix */
+  function readSteps() {
+    const out = [];
+    for (const [i, el] of [...$('steps').children].entries()) {
+      const title = el.querySelector('.s-title').value.trim();
+      const text = el.querySelector('.s-text').value.replace(/\r\n/g, '\n').trim();
+      const images = [];
+      for (const line of el.querySelector('.s-images').value.split('\n').map(l => l.trim()).filter(Boolean)) {
+        const url = toImageUrl(line);
+        if (!url) throw new Error('Step ' + (i + 1) + ': "' + line.slice(0, 50) + '" is not a photo link. Use the link of one photo, not a folder.');
+        images.push(url);
+      }
+      if (!title && !text && !images.length) continue;          // an empty step is just skipped
+      out.push({ Title: title, Text: text, Images: images });
+    }
+    return out;
+  }
+
   /* ── Form ── */
   function resetForm() {
     editingId = null;
     $('projectForm').reset();
+    $('steps').innerHTML = '';
     $('priority').value = nextPriority();
     $('formTitle').textContent = 'Add a project';
     $('saveBtn').textContent = 'Add project';
@@ -346,6 +430,9 @@
     $('instagram').value = p.Instagram || '';
     $('link').value = p.Link || '';
     $('docLink').value = p.Doc || '';
+    $('supplies').value = Array.isArray(p.Supplies) ? p.Supplies.join('\n') : (p.Supplies || '');
+    $('steps').innerHTML = '';
+    (Array.isArray(p.Steps) ? p.Steps : []).forEach(st => addStep(st));
     $('formTitle').textContent = 'Edit project';
     $('saveBtn').textContent = 'Save changes';
     $('cancelBtn').classList.remove('hidden');
@@ -373,9 +460,14 @@
       showMsg(msg, 'That is not a Google Doc link. Open the Doc → Share → Copy link, and paste that.', false); return;
     }
 
+    let steps;
+    try { steps = readSteps(); } catch (err) { showMsg(msg, err.message, false); return; }
+
     const data = {
       Title: $('title').value.trim(),
       Description: $('description').value.trim(),
+      Supplies: $('supplies').value.split('\n').map(l => l.trim()).filter(Boolean),
+      Steps: steps,
       Category: $('category').value,
       Priority: Number($('priority').value) || nextPriority(),
       Image: image,
@@ -401,6 +493,7 @@
         : 'Save failed: ' + (err.code || err.message), false);
     } finally { $('saveBtn').disabled = false; }
   });
+
 </script>
 </body>
 </html>

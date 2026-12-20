@@ -18,12 +18,11 @@ function App() {
   // If already visited this session → skip landing immediately
   const alreadySeen = sessionStorage.getItem('stark_entered') === '1';
   const [showLanding, setShowLanding] = useState(!alreadySeen);
-  const [siteVisible, setSiteVisible] = useState(alreadySeen);
 
+  /* the intro sits on top of the site and opens like doors onto it, then unmounts */
   const handleEnter = () => {
     sessionStorage.setItem('stark_entered', '1');
     setShowLanding(false);
-    setTimeout(() => setSiteVisible(true), 50);
   };
 
   return (
@@ -31,15 +30,8 @@ function App() {
       {/* Landing page — only on first visit per session */}
       {showLanding && <LandingPage onEnter={handleEnter} />}
 
-      {/* Main site — fades in after landing (or instantly if revisit) */}
-      <div
-        style={{
-          opacity:    siteVisible ? 1 : 0,
-          // 'none' once visible: any transform here would stop the header staying fixed
-          transform:  siteVisible ? 'none' : 'translateY(12px)',
-          transition: siteVisible && !alreadySeen ? 'opacity 0.7s ease, transform 0.7s ease' : 'none',
-        }}
-      >
+      {/* Main site — already rendered under the intro, so the intro can reveal it */}
+      <div>
         <Router>
           <div className="min-h-screen" style={{ background: 'var(--bg)' }}>
             <Header />

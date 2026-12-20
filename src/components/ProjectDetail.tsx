@@ -1,12 +1,15 @@
-import { ArrowLeft, ArrowUpRight, FileText } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, FileText, Package } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { doc, getDoc } from 'firebase/firestore';
 import { Link, useParams } from 'react-router-dom';
 import { db } from '../firebase';
+import { renderContent } from '../richText';
 
+interface Step { title: string; text: string; images: string[] }
 interface Project {
   title: string; description: string; category: string;
   image: string; link: string; instagram: string; doc: string;
+  supplies: string[]; steps: Step[];
 }
 
 export default function ProjectDetail() {
@@ -31,6 +34,12 @@ export default function ProjectDetail() {
           link: d.Link || '',
           instagram: d.Instagram || '',
           doc: d.Doc || '',
+          supplies: Array.isArray(d.Supplies) ? d.Supplies.filter(Boolean)
+            : String(d.Supplies || '').split('\n').map((l: string) => l.trim()).filter(Boolean),
+          steps: (Array.isArray(d.Steps) ? d.Steps : []).map((st: any) => ({
+            title: String(st?.Title || ''), text: String(st?.Text || ''),
+            images: Array.isArray(st?.Images) ? st.Images.filter(Boolean) : [],
+          })),
         });
         setStatus('ready');
       })
@@ -87,9 +96,14 @@ export default function ProjectDetail() {
                   {project.title}
                 </h1>
                 {project.description && (
-                  <p className="text-sm leading-relaxed mb-7 whitespace-pre-line" style={{ color: 'var(--text2)' }}>
-                    {project.description}
-                  </p>
+                  <div className="text-[15px] leading-relaxed mb-7 [&>p:first-child]:mt-0" style={{ color: 'var(--text2)' }}>
+                    {renderContent(project.description)}
+                  </div>
+                )}
+                {project.steps.length > 0 && (
+                  <a href="#step-1" className="inline-flex items-center gap-2 text-sm font-bold mb-6 hover:opacity-80" style={{ color: 'var(--orange)' }}>
+                    {project.steps.length} step{project.steps.length > 1 ? 's' : ''} · jump to the guide ↓
+                  </a>
                 )}
 
                 <div className="flex flex-wrap gap-3">
@@ -118,6 +132,70 @@ export default function ProjectDetail() {
                 </div>
               </div>
             </div>
+
+            {/* ── Build guide ── */}
+            {(project.supplies.length > 0 || project.steps.length > 0) && (
+              <div className="max-w-4xl mx-auto mt-4">
+                {project.steps.length > 1 && (
+                  <nav aria-label="Steps" className="flex flex-wrap gap-2 mb-10">
+                    {project.steps.map((st, i) => (
+                      <a key={i} href={`#step-${i + 1}`}
+                        className="text-xs font-bold px-3 py-1.5 rounded-full transition-colors hover:bg-[#FF6A00] hover:text-black"
+                        style={{ background: 'var(--bg2)', color: 'var(--text2)', border: '1px solid rgba(255,255,255,0.12)' }}>
+                        {i + 1}. {st.title || `Step ${i + 1}`}
+                      </a>
+                    ))}
+                  </nav>
+                )}
+
+                {project.supplies.length > 0 && (
+                  <section className="kcard rounded-2xl p-6 lg:p-8 mb-14" style={{ background: 'var(--bg2)' }} aria-labelledby="supplies">
+                    <h2 id="supplies" className="font-grotesk font-bold text-2xl mb-5 flex items-center gap-3" style={{ color: 'var(--text)' }}>
+                      <Package className="w-6 h-6" style={{ color: 'var(--orange)' }} /> Supplies
+                    </h2>
+                    <ul className="grid sm:grid-cols-2 gap-x-8 gap-y-2.5">
+                      {project.supplies.map((item, i) => (
+                        <li key={i} className="flex gap-3 text-[15px]" style={{ color: 'var(--text2)' }}>
+                          <span aria-hidden className="mt-[0.55em] w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: 'var(--orange)' }} />
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+
+                {project.steps.map((st, i) => (
+                  <section key={i} id={`step-${i + 1}`} className="mb-16 scroll-mt-28" aria-labelledby={`step-${i + 1}-h`}>
+                    <h2 id={`step-${i + 1}-h`} className="font-grotesk font-bold mb-6 flex items-baseline gap-3 flex-wrap"
+                      style={{ fontSize: 'clamp(22px,2.6vw,30px)', color: 'var(--text)', lineHeight: 1.2 }}>
+                      <span className="font-hero" style={{ color: 'var(--orange)' }}>Step {i + 1}{st.title ? ':' : ''}</span>
+                      {st.title}
+                    </h2>
+
+                    {st.images.length > 0 && (
+                      <div className={`grid gap-3 mb-6 ${st.images.length === 1 ? '' : 'sm:grid-cols-2'}`}>
+                        {st.images.map((src, k) => (
+                          <a key={k} href={src} target="_blank" rel="noopener noreferrer"
+                            className={`block rounded-2xl overflow-hidden ${st.images.length === 3 && k === 0 ? 'sm:col-span-2' : ''}`}
+                            style={{ border: '3px solid var(--ink)', background: 'var(--bg3)' }}
+                            aria-label={`Step ${i + 1} photo ${k + 1} — open full size`}>
+                            <img src={src} alt="" loading="lazy" referrerPolicy="no-referrer"
+                              className="block w-full h-full object-cover transition-transform duration-500 hover:scale-[1.03]"
+                              style={{ aspectRatio: st.images.length === 1 ? undefined : '4 / 3' }} />
+                          </a>
+                        ))}
+                      </div>
+                    )}
+
+                    {st.text && (
+                      <div className="text-[16px] leading-[1.8] [&>p:first-child]:mt-0" style={{ color: 'var(--text2)' }}>
+                        {renderContent(st.text)}
+                      </div>
+                    )}
+                  </section>
+                ))}
+              </div>
+            )}
           </>
         )}
       </div>
