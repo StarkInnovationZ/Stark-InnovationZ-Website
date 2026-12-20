@@ -87,7 +87,7 @@ export default function LandingPage({ onEnter }: LandingPageProps) {
       {(['top', 'bottom'] as const).map(side => (
         <div key={side} style={door(side)} aria-hidden={side === 'bottom' ? true : undefined}>
           <div className="absolute left-0 right-0 flex flex-col items-center justify-center"
-            style={{ height: '100vh', [side]: 0, background: 'radial-gradient(ellipse 60% 55% at 50% 50%, rgba(255,106,0,0.16), transparent 70%), #1a1a1a' }}>
+            style={{ height: '200%', [side]: 0, background: 'radial-gradient(ellipse 60% 55% at 50% 50%, rgba(255,106,0,0.16), transparent 70%), #1a1a1a' }}>
 
             {/* STARK as five cards */}
             <div className="flex gap-2 sm:gap-4 mb-6" role="img" aria-label="Stark">
