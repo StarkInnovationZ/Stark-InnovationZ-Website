@@ -7,6 +7,7 @@ import ServiceCarousel from './components/ServiceCarousel';
 import Services from './components/Services';
 import Projects from './components/Projects';
 import ProjectDetail from './components/ProjectDetail';
+import BuyProduct from './components/BuyProduct';
 import Gallery from './components/Gallery';
 import Terms from './components/Terms';
 import Reviews  from './components/Reviews';
@@ -42,6 +43,7 @@ function App() {
               <Route path="/services" element={<Services />} />
               <Route path="/projects" element={<Projects />} />
               <Route path="/projects/:id" element={<ProjectDetail />} />
+              <Route path="/projects/:id/buy" element={<BuyProduct />} />
               <Route path="/gallery"  element={<Gallery />} />
               <Route path="/terms"    element={<Terms />} />
               <Route path="/about"    element={<About />} />

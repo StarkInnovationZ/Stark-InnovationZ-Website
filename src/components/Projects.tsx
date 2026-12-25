@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { collection, getDocs } from 'firebase/firestore';
 import { Link } from 'react-router-dom';
 import { db } from '../firebase';
+import { formatINR, parsePrice } from '../order';
 
 /* Firestore collection: "projects"
    Fields (same naming style as "services" / "members"):
@@ -14,6 +15,7 @@ import { db } from '../firebase';
 interface Project {
   id: string; title: string; description: string; category: string;
   image: string; link: string; instagram: string; priority: number;
+  price: number | null;
 }
 
 export default function Projects() {
@@ -36,6 +38,7 @@ export default function Projects() {
             image: d.Image || '',
             link: d.Link || '',
             instagram: d.Instagram || '',
+            price: parsePrice(d.Price),
             priority: typeof d.Priority === 'number' ? d.Priority : 999,
           };
         }).sort((a, b) => a.priority - b.priority);
@@ -124,7 +127,14 @@ export default function Projects() {
                 </div>
                 {/* name under the picture, so it never covers it */}
                 <div className='flex items-center justify-between gap-3 px-4 py-3.5' style={{ borderTop: '3px solid var(--ink)' }}>
-                  <span className='font-grotesk font-bold text-base leading-tight' style={{ color: 'var(--text)' }}>{p.title}</span>
+                  <span className='min-w-0'>
+                    <span className='block font-grotesk font-bold text-base leading-tight' style={{ color: 'var(--text)' }}>{p.title}</span>
+                    {p.price !== null && (
+                      <span className='inline-block mt-1.5 px-2.5 py-0.5 rounded-full text-[12px] font-extrabold' style={{ background: 'var(--orange)', color: 'var(--ink)' }}>
+                        {formatINR(p.price)} · Buy
+                      </span>
+                    )}
+                  </span>
                   <ArrowRight className='w-4 h-4 flex-shrink-0 transition-transform group-hover:translate-x-1' style={{ color: 'var(--orange)' }} />
                 </div>
               </Link>

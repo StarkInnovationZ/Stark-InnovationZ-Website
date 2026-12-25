@@ -21,19 +21,22 @@ interface Item { id: string; name: string; mimeType: string }
 
 async function listChildren(folder: string): Promise<Item[]> {
   const q = encodeURIComponent(`'${folder}' in parents and trashed = false`);
-  const url = `https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=createdTime desc&pageSize=500&fields=files(id,name,mimeType)&key=${firebaseApiKey}`;
+  const url = `https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=name_natural&pageSize=500&fields=files(id,name,mimeType)&key=${firebaseApiKey}`;
   const res = await fetch(url);
   if (!res.ok) throw new Error(`drive ${res.status}`);
   const data = await res.json();
   return (data.files || []) as Item[];
 }
 
-/* photos in the folder, then photos in its sub-folders (one level down) */
+/* natural file-name order: "IMG_2" before "IMG_10", the way the photos were numbered */
+const byName = (a: Item, b: Item) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+
+/* photos in the folder (by name), then each sub-folder's photos (sub-folders by name too) */
 async function listPhotos(folder: string): Promise<Photo[]> {
-  const items = await listChildren(folder);
+  const items = (await listChildren(folder)).sort(byName);
   const isImg = (i: Item) => i.mimeType.startsWith('image/');
   const subs = items.filter(i => i.mimeType === 'application/vnd.google-apps.folder').slice(0, 20);
-  const nested = await Promise.all(subs.map(sf => listChildren(sf.id).then(l => l.filter(isImg)).catch(() => [])));
+  const nested = await Promise.all(subs.map(sf => listChildren(sf.id).then(l => l.filter(isImg).sort(byName)).catch(() => [])));
   return [...items.filter(isImg), ...nested.flat()].map(({ id, name }) => ({ id, name }));
 }
 
@@ -98,15 +101,15 @@ export default function DriveGallery({ folder, title = 'Photos' }: { folder: str
 
   return (
     <>
-      {/* photos in lines: same height, natural width, nothing cropped */}
-      <div className="flex flex-wrap gap-3 sm:gap-4">
+      {/* small square thumbnails: 8 a row on desktop; the viewer shows the whole photo */}
+      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2 sm:gap-3">
         {pics.map((p, i) => (
           <button key={p.id} type="button" onClick={() => setOpen(i)}
-            className="group relative overflow-hidden rounded-xl h-[140px] sm:h-[200px] lg:h-[230px]"
-            style={{ border: '3px solid var(--ink)', boxShadow: '4px 4px 0 var(--ink)', background: 'var(--bg3)', minWidth: 80 }}
+            className="group relative block aspect-square overflow-hidden rounded-lg"
+            style={{ border: '2px solid var(--ink)', boxShadow: '3px 3px 0 var(--ink)', background: 'var(--bg3)' }}
             aria-label={`Open photo ${i + 1} of ${pics.length}`}>
-            <img src={thumb(p.id, 800)} alt="" loading="lazy" referrerPolicy="no-referrer"
-              className="block h-full w-auto max-w-[85vw] transition-transform duration-500 group-hover:scale-105" />
+            <img src={thumb(p.id, 400)} alt="" loading="lazy" referrerPolicy="no-referrer"
+              className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
           </button>
         ))}
       </div>

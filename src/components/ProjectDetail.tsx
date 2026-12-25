@@ -1,15 +1,18 @@
-import { ArrowLeft, ArrowUpRight, FileText, Images, Package } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, FileText, Images, Instagram, Linkedin, Package, ShoppingBag, Youtube } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { doc, getDoc } from 'firebase/firestore';
 import { Link, useParams } from 'react-router-dom';
 import { db } from '../firebase';
 import { renderContent } from '../richText';
 import DriveGallery, { driveFolderId } from './DriveGallery';
+import { formatINR, parsePrice } from '../order';
 
 interface Step { title: string; text: string; images: string[] }
 interface Project {
   title: string; description: string; category: string;
   image: string; link: string; instagram: string; doc: string;
+  linkedin: string; youtube: string;
+  price: number | null; orderText: string;
   supplies: string[]; steps: Step[];
   gallery: string | null; // Drive folder id
 }
@@ -35,6 +38,10 @@ export default function ProjectDetail() {
           image: d.Image || '',
           link: d.Link || '',
           instagram: d.Instagram || '',
+          linkedin: d.LinkedIn || '',
+          youtube: d.YouTube || '',
+          price: parsePrice(d.Price),
+          orderText: d.OrderText || '',
           doc: d.Doc || '',
           supplies: Array.isArray(d.Supplies) ? d.Supplies.filter(Boolean)
             : String(d.Supplies || '').split('\n').map((l: string) => l.trim()).filter(Boolean),
@@ -50,7 +57,6 @@ export default function ProjectDetail() {
   }, [id]);
 
 
-  const btn = 'inline-flex items-center gap-2 font-bold text-sm transition-all duration-200 hover:-translate-y-0.5';
 
   return (
     <section className="min-h-screen pt-24 pb-20 px-5 lg:px-10" style={{ background: 'var(--bg)' }}>
@@ -87,6 +93,27 @@ export default function ProjectDetail() {
                 </div>
               )}
 
+              {/* buy strip: price + custom text + a bright Buy button */}
+              {project.price !== null && (
+                <div className="kcard rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-5"
+                  style={{ background: 'linear-gradient(120deg, #FF6A00, #FF8A2B 55%, #FFB066)' }}>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-[11px] font-extrabold tracking-[2px] mb-1" style={{ color: 'rgba(11,10,9,0.7)' }}>AVAILABLE TO ORDER</div>
+                    <div className="font-hero leading-none mb-2" style={{ fontSize: 'clamp(36px,5vw,52px)', color: '#0b0a09' }}>
+                      {formatINR(project.price)}
+                    </div>
+                    {project.orderText && (
+                      <p className="text-[14px] font-semibold leading-snug whitespace-pre-line" style={{ color: 'rgba(11,10,9,0.85)' }}>{project.orderText}</p>
+                    )}
+                  </div>
+                  <Link to={`/projects/${id}/buy`}
+                    className="kbtn inline-flex items-center justify-center gap-3 font-extrabold text-lg flex-shrink-0"
+                    style={{ padding: '16px 30px', borderRadius: 16, background: '#0b0a09', color: '#fff' }}>
+                    <ShoppingBag className="w-5 h-5" style={{ color: '#FF6A00' }} /> Buy now <ArrowRight className="w-5 h-5" />
+                  </Link>
+                </div>
+              )}
+
               <div>
                 {project.category && (
                   <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[10px] font-bold tracking-[2px] mb-4"
@@ -118,30 +145,30 @@ export default function ProjectDetail() {
                   </div>
                 )}
 
-                <div className="flex flex-wrap gap-3">
-                  {project.doc && (
-                    <a href={project.doc} target="_blank" rel="noopener noreferrer" className={`${btn} text-white`}
-                      style={{
-                        padding: '12px 22px', borderRadius: 10,
-                        background: 'linear-gradient(135deg,var(--orange),var(--orange2))',
-                        boxShadow: '0 6px 24px rgba(249,115,22,0.3)',
-                      }}>
-                      <FileText className="w-4 h-4" /> Open Document
-                    </a>
-                  )}
-                  {project.link && (
-                    <a href={project.link} target="_blank" rel="noopener noreferrer" className={btn}
-                      style={{ padding: '12px 22px', borderRadius: 10, background: 'var(--bg2)', color: 'var(--text)', border: '1px solid var(--border)' }}>
-                      Open Link <ArrowUpRight className="w-4 h-4" />
-                    </a>
-                  )}
-                  {project.instagram && (
-                    <a href={project.instagram} target="_blank" rel="noopener noreferrer" className={btn}
-                      style={{ padding: '12px 22px', borderRadius: 10, background: 'var(--bg2)', color: 'var(--text)', border: '1px solid var(--border)' }}>
-                      Watch on Instagram <ArrowUpRight className="w-4 h-4" />
-                    </a>
-                  )}
-                </div>
+                {/* watch / read links: each in its platform's colour, chunky outline + hard shadow */}
+                {(() => {
+                  const links = [
+                    project.youtube   && { href: project.youtube,   label: 'Watch on YouTube',   Icon: Youtube,   bg: '#FF0000', fg: '#fff' },
+                    project.instagram && { href: project.instagram, label: 'Watch on Instagram', Icon: Instagram, bg: 'linear-gradient(45deg,#F58529,#DD2A7B 50%,#8134AF)', fg: '#fff' },
+                    project.linkedin  && { href: project.linkedin,  label: 'View on LinkedIn',   Icon: Linkedin,  bg: '#0A66C2', fg: '#fff' },
+                    project.doc       && { href: project.doc,       label: 'Open Document',      Icon: FileText,  bg: 'var(--orange)', fg: 'var(--ink)' },
+                    project.link      && { href: project.link,      label: 'Open Link',          Icon: ArrowUpRight, bg: '#fff', fg: 'var(--ink)' },
+                  ].filter(Boolean) as { href: string; label: string; Icon: typeof Youtube; bg: string; fg: string }[];
+                  if (!links.length) return null;
+                  return (
+                    <div className="flex flex-wrap gap-3 mt-2">
+                      {links.map(({ href, label, Icon, bg, fg }) => (
+                        <a key={label} href={href} target="_blank" rel="noopener noreferrer"
+                          className="kbtn inline-flex items-center gap-2.5 font-extrabold text-[15px]"
+                          style={{ padding: '13px 22px', borderRadius: 14, background: bg, color: fg }}>
+                          <Icon className="w-5 h-5" strokeWidth={2.4} />
+                          {label}
+                          <ArrowUpRight className="w-4 h-4 opacity-80" />
+                        </a>
+                      ))}
+                    </div>
+                  );
+                })()}
               </div>
             </div>
 

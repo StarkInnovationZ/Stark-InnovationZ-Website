@@ -48,6 +48,51 @@
     .areas { display: inline-flex; gap: 4px; padding: 4px; background: var(--bg3); border-radius: 12px; }
     .areas button { background: transparent; color: var(--text2); padding: 9px 18px; }
     .areas button.on { background: var(--bg2); color: var(--text); box-shadow: 0 1px 4px rgba(15,13,10,0.12); }
+    .order { position: relative; display: grid; grid-template-columns: 96px 1fr; gap: 18px; border: 1.5px solid var(--border); border-radius: 18px;
+      padding: 18px; margin-top: 14px; background: var(--bg2); overflow: hidden; }
+    .order::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--st, var(--border)); }
+    .order.new { border-color: var(--orange); box-shadow: 0 0 0 3px var(--orange3); }
+    .o-img { width: 96px; height: 96px; border-radius: 14px; background: var(--bg3); object-fit: contain; border: 1px solid var(--border); }
+    .o-img.ph { display: flex; align-items: center; justify-content: center; font-size: 34px; }
+    .o-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: flex-start; }
+    .o-cust { display: flex; align-items: center; gap: 10px; }
+    .o-av { width: 38px; height: 38px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center;
+      background: #0f0d0a; color: #fff; font-weight: 800; font-family: 'Space Grotesk', sans-serif; }
+    .o-cust h3 { font-size: 17px; line-height: 1.2; }
+    .o-prod { font-size: 13px; color: var(--text3); margin-top: 2px; }
+    .o-right { text-align: right; }
+    .o-total { font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 800; color: var(--orange2); line-height: 1; }
+    .o-qty { font-size: 12px; color: var(--text3); margin-top: 4px; }
+    .o-meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 10px 0 0; font-size: 12px; color: var(--text3); }
+    .o-id { font-family: ui-monospace, monospace; font-weight: 700; color: var(--text); background: var(--bg3); padding: 2px 8px; border-radius: 6px; }
+    .o-chip { font-weight: 800; font-size: 11px; letter-spacing: .4px; text-transform: uppercase; padding: 3px 9px; border-radius: 99px;
+      color: var(--st); background: color-mix(in srgb, var(--st) 14%, transparent); }
+    .o-contact { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .o-contact a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 99px; font-size: 13px; font-weight: 600;
+      text-decoration: none; color: var(--text); background: var(--bg); border: 1px solid var(--border); }
+    .o-contact a:hover { border-color: var(--orange); color: var(--orange2); }
+    .o-extra { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--bg); font-size: 13px; color: var(--text2); }
+    .o-extra b { color: var(--text); }
+    .badge { display: inline-block; min-width: 20px; height: 20px; padding: 0 6px; margin-left: 6px; border-radius: 99px; background: var(--red);
+      color: #fff; font-size: 11px; font-weight: 800; line-height: 20px; text-align: center; vertical-align: 1px; }
+    .badge[hidden] { display: none; }
+    .o-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 6px; }
+    .o-tabs button { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 99px; font-size: 13px;
+      background: var(--bg3); color: var(--text2); border: 1.5px solid transparent; }
+    .o-tabs button:hover { border-color: var(--tc, var(--orange)); }
+    .o-tabs button .c { min-width: 20px; padding: 0 6px; border-radius: 99px; background: var(--bg2); font-size: 11px; line-height: 18px; text-align: center; }
+    .o-tabs button.on { background: var(--tc, var(--orange)); color: #fff; }
+    .o-tabs button.on .c { background: rgba(255,255,255,.25); color: #fff; }
+    .o-tabs .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--tc); }
+    .o-tabs button.on .dot { background: #fff; }
+    .o-steps { display: flex; gap: 4px; margin-top: 14px; flex-wrap: wrap; }
+    .o-steps button { padding: 6px 12px; font-size: 12px; border-radius: 99px; background: var(--bg3); color: var(--text3); font-weight: 700; }
+    .o-steps button.done { background: color-mix(in srgb, var(--st) 18%, transparent); color: var(--text); }
+    .o-steps button.on { background: var(--st); color: #fff; }
+    .o-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--border); }
+    .o-actions .sp { flex: 1; }
+    @media (max-width: 640px) { .order { grid-template-columns: 1fr; } .o-img { width: 100%; height: 160px; } .o-right { text-align: left; } }
+    .btn-wa { background: #25D366; color: #0b0a09; }
     .embed { width: 100%; height: 420px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); margin-top: 10px; }
     label { display: block; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; color: var(--text2); margin: 16px 0 6px; text-transform: uppercase; }
     label small { font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--text3); }
@@ -120,6 +165,7 @@
         <div class="areas" role="tablist">
           <button type="button" class="on" id="areaBtn-projects">Projects</button>
           <button type="button" id="areaBtn-gallery">Gallery</button>
+          <button type="button" id="areaBtn-orders">Orders <span class="badge" id="newOrders" title="New orders" hidden>0</span></button>
         </div>
         <a class="btn-plain link" style="padding:11px 18px;border-radius:10px" target="_blank" rel="noopener"
            href="https://drive.google.com/drive/folders/1hzTz6Uu5CBuUqTsoIx6fYT0x-Owy99s9?usp=sharing">Drive ↗</a>
@@ -144,6 +190,7 @@
             <button type="button" class="on" data-pane="basics">Basics</button>
             <button type="button" data-pane="links">Links</button>
             <button type="button" data-pane="guide">Build guide <span class="n" id="stepCount">0</span></button>
+            <button type="button" data-pane="sell">Sell <span class="n" id="priceBadge">—</span></button>
           </div>
         </div>
 
@@ -174,8 +221,14 @@
         </div>
 
         <div class="pane hidden" data-pane="links">
+          <label for="youtube">YouTube video link <small>(optional — a red "Watch on YouTube" button)</small></label>
+          <input id="youtube" placeholder="https://youtu.be/… or https://www.youtube.com/watch?v=…" />
+
           <label for="instagram">Instagram reel link <small>(optional — a "Watch on Instagram" button)</small></label>
           <input id="instagram" placeholder="https://www.instagram.com/reel/…" />
+
+          <label for="linkedin">LinkedIn post link <small>(optional — a blue "View on LinkedIn" button)</small></label>
+          <input id="linkedin" placeholder="https://www.linkedin.com/posts/…" />
 
           <label for="link">Other link <small>(optional — demo, website)</small></label>
           <input id="link" type="url" placeholder="https://…" />
@@ -201,6 +254,15 @@
             In step text: blank line = new paragraph · <code>- point</code> bullets · <code>1. item</code> numbered ·
             <code>**bold**</code> · links are clickable. Photos: one Drive photo link per line.
           </div>
+        </div>
+
+        <div class="pane hidden" data-pane="sell">
+          <label for="price">Price (₹) <small>(leave empty if this project is not for sale — then no Buy button shows)</small></label>
+          <input id="price" type="number" min="1" step="1" inputmode="numeric" placeholder="4999" />
+
+          <label for="orderText">Product text <small>(optional — shown under the price and added to the WhatsApp order message)</small></label>
+          <textarea id="orderText" maxlength="500" placeholder="Includes the robot, USB-C cable and app. Free delivery in Tamil Nadu. Ships in 3–5 days."></textarea>
+          <div class="help">Buyers fill in their name and mobile number on the website; <b>Request order</b> opens WhatsApp to +91 94428 79062 with the order ready to send.</div>
         </div>
 
         <div class="savebar">
@@ -251,6 +313,16 @@
         </div>
       </form>
     </div>
+    <!-- ══ Orders ══ -->
+    <div class="hidden" id="area-orders">
+      <div class="card">
+        <div class="side-head">
+          <h2 style="font-size:18px">Orders <span class="muted" id="oCount"></span></h2>
+        </div>
+        <div class="o-tabs" id="oTabs" role="tablist"></div>
+        <div id="oList"><p class="muted" style="padding:14px 0">Loading…</p></div>
+      </div>
+    </div>
   </section>
 </div>
 
@@ -297,7 +369,7 @@
   onAuthStateChanged(auth, user => {
     $('login').classList.toggle('hidden', !!user);
     $('admin').classList.toggle('hidden', !user);
-    if (user) { $('who').textContent = user.email; startList(); startGallery(); }
+    if (user) { $('who').textContent = user.email; startList(); startGallery(); startOrders(); }
   });
 
   $('loginForm').addEventListener('submit', async e => {
@@ -447,6 +519,13 @@
   }
   $('galleryFolder').addEventListener('input', renderGalleryPreview);
 
+  /* Sell tab badge: shows the price, or a dash when not for sale */
+  function syncPriceBadge() {
+    const v = Number($('price').value);
+    $('priceBadge').textContent = v > 0 ? '₹' + Math.round(v).toLocaleString('en-IN') : '—';
+  }
+  $('price').addEventListener('input', syncPriceBadge);
+
   /* editor tabs */
   function showPane(name) {
     document.querySelectorAll('#projectForm .pane').forEach(p => p.classList.toggle('hidden', p.dataset.pane !== name));
@@ -521,6 +600,7 @@
     $('projectForm').reset();
     $('steps').innerHTML = '';
     renderGalleryPreview();
+    syncPriceBadge();
     $('priority').value = nextPriority();
     $('formTitle').textContent = 'New project';
     $('saveBtn').textContent = 'Add project';
@@ -541,6 +621,11 @@
     $('instagram').value = p.Instagram || '';
     $('link').value = p.Link || '';
     $('docLink').value = p.Doc || '';
+    $('youtube').value = p.YouTube || '';
+    $('price').value = p.Price ? Number(String(p.Price).replace(/[^\d.]/g, '')) || '' : '';
+    $('orderText').value = p.OrderText || '';
+    syncPriceBadge();
+    $('linkedin').value = p.LinkedIn || '';
     $('galleryFolder').value = p.GalleryFolder ? 'https://drive.google.com/drive/folders/' + p.GalleryFolder : '';
     renderGalleryPreview();
     $('supplies').value = Array.isArray(p.Supplies) ? p.Supplies.join('\n') : (p.Supplies || '');
@@ -575,6 +660,17 @@
       showPane('links'); showMsg(msg, 'That is not a Google Doc link. Open the Doc → Share → Copy link, and paste that.', false); return;
     }
 
+    const priceRaw = $('price').value.trim();
+    const priceVal = priceRaw ? Math.round(Number(priceRaw)) : null;
+    if (priceRaw && !(priceVal > 0)) { showPane('sell'); showMsg(msg, 'Enter the price as a number, e.g. 4999 — or leave it empty.', false); return; }
+    const youtube = $('youtube').value.trim();
+    if (youtube && !/^https?:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//.test(youtube)) {
+      showPane('links'); showMsg(msg, 'That is not a YouTube link. On YouTube use Share → Copy.', false); return;
+    }
+    const linkedin = $('linkedin').value.trim();
+    if (linkedin && !/^https?:\/\/([a-z]+\.)?linkedin\.com\//.test(linkedin)) {
+      showPane('links'); showMsg(msg, 'That is not a LinkedIn link. On the post use … → Copy link to post.', false); return;
+    }
     const galleryRaw = $('galleryFolder').value.trim();
     const galleryId = galleryRaw ? folderId(galleryRaw) : '';
     if (galleryRaw && !galleryId) { showPane('links'); showMsg(msg, 'That is not a Drive folder link. Open the folder → Share → Copy link.', false); return; }
@@ -593,6 +689,10 @@
       Instagram: insta,
       Link: $('link').value.trim(),
       Doc: docLink,
+      YouTube: youtube,
+      Price: priceVal,
+      OrderText: $('orderText').value.trim(),
+      LinkedIn: linkedin,
       GalleryFolder: galleryId,
       updatedAt: serverTimestamp(),
     };
@@ -617,13 +717,14 @@
 
   /* ══ Areas: Projects | Gallery ══ */
   function showArea(name) {
-    for (const a of ['projects', 'gallery']) {
+    for (const a of ['projects', 'gallery', 'orders']) {
       $('area-' + a).classList.toggle('hidden', a !== name);
       $('areaBtn-' + a).classList.toggle('on', a === name);
     }
   }
   $('areaBtn-projects').addEventListener('click', () => showArea('projects'));
   $('areaBtn-gallery').addEventListener('click', () => showArea('gallery'));
+  $('areaBtn-orders').addEventListener('click', () => showArea('orders'));
   $('newBtn').addEventListener('click', () => { resetForm(); clearMsg($('formMsg')); $('title').focus(); });
 
   /* ══ Gallery: albums = public Drive folders (Firestore "gallery") ══ */
@@ -733,6 +834,138 @@
         : 'Save failed: ' + (err.code || err.message), false);
     } finally { $('gSave').disabled = false; }
   });
+
+  /* ══ Orders (Firestore "orders", written by the website's Buy page) ══ */
+  let orders = [];
+  let oListening = false;
+  const STATUSES = ['new', 'contacted', 'confirmed', 'delivered', 'cancelled'];
+  const inr = n => '₹' + Number(n || 0).toLocaleString('en-IN');
+  const when = t => (t && t.toDate) ? t.toDate().toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : 'just now';
+
+  function thankYouText(o) {
+    const first = String(o.name || '').split(' ')[0];
+    return 'Hi ' + first + ', thank you for ordering *' + o.product + '* from Stark InnovationZ!\n\n'
+      + 'Your order #' + o.id.slice(0, 6).toUpperCase() + ' (' + o.quantity + ' × ' + inr(o.price) + ' = ' + inr(o.total) + ') has been received. '
+      + 'We will go through your requirements with you and confirm the delivery and payment details shortly.';
+  }
+
+  function startOrders() {
+    if (oListening) return;
+    oListening = true;
+    onSnapshot(collection(db, 'orders'), snap => {
+      orders = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => ((b.createdAt && b.createdAt.toMillis && b.createdAt.toMillis()) || Date.now()) - ((a.createdAt && a.createdAt.toMillis && a.createdAt.toMillis()) || Date.now()));
+      renderOrders();
+    }, err => {
+      $('oList').innerHTML = '';
+      const p = document.createElement('p'); p.className = 'msg err'; p.style.display = 'block';
+      p.textContent = 'Could not read orders (' + err.code + '). Check the Firestore rules for the "orders" collection.';
+      $('oList').appendChild(p);
+    });
+  }
+  let oFilter = 'open';
+
+  function renderOrders() {
+    const f = oFilter;
+    const stOf = o => o.status || 'new';
+    const TABS = [['open', 'Open'], ['all', 'All'], ...STATUSES.map(x => [x, x[0].toUpperCase() + x.slice(1)])];
+    const countOf = k => k === 'all' ? orders.length : k === 'open' ? orders.filter(o => ['new', 'contacted', 'confirmed'].includes(stOf(o))).length : orders.filter(o => stOf(o) === k).length;
+    const tabs = $('oTabs'); tabs.innerHTML = '';
+    for (const [k, label] of TABS) {
+      const t = document.createElement('button'); t.type = 'button'; t.setAttribute('role', 'tab');
+      t.setAttribute('aria-selected', String(k === f));
+      if (k === f) t.classList.add('on');
+      if (ST_COLOR[k]) { t.style.setProperty('--tc', ST_COLOR[k]); const d = document.createElement('span'); d.className = 'dot'; t.append(d); }
+      else t.style.setProperty('--tc', '#0f0d0a');
+      const c = document.createElement('span'); c.className = 'c'; c.textContent = countOf(k);
+      t.append(label, c);
+      t.addEventListener('click', () => { oFilter = k; renderOrders(); });
+      tabs.append(t);
+    }
+    const shown = orders.filter(o => f === 'all' ? true : f === 'open' ? ['new', 'contacted', 'confirmed'].includes(o.status || 'new') : (o.status || 'new') === f);
+    const fresh = orders.filter(o => (o.status || 'new') === 'new').length;
+    $('newOrders').textContent = fresh;
+    $('newOrders').hidden = !fresh;
+    $('oCount').textContent = '(' + shown.length + ')';
+    const list = $('oList');
+    list.innerHTML = '';
+    if (!shown.length) {
+      const p = document.createElement('p'); p.className = 'muted'; p.style.padding = '14px 0';
+      p.textContent = orders.length ? 'No orders in this view.' : 'No orders yet. They appear here as soon as someone orders on the website.';
+      list.appendChild(p); return;
+    }
+    for (const o of shown) list.appendChild(orderCard(o));
+  }
+
+  const ST_COLOR = { new: '#f97316', contacted: '#2563eb', confirmed: '#7c3aed', delivered: '#16a34a', cancelled: '#dc2626' };
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+  function orderCard(o) {
+    const st = o.status || 'new';
+    const box = el('div', 'order' + (st === 'new' ? ' new' : ''));
+    box.style.setProperty('--st', ST_COLOR[st] || '#999');
+
+    // product photo (saved on the order; older orders fall back to the project's cover)
+    const pic = o.image || (projects.find(p => p.id === o.productId) || {}).Image || '';
+    let img;
+    if (pic) { img = el('img', 'o-img'); img.src = pic; img.alt = ''; img.referrerPolicy = 'no-referrer'; }
+    else img = el('div', 'o-img ph', '📦');
+
+    const body = el('div');
+    const head = el('div', 'o-head');
+    const cust = el('div', 'o-cust');
+    cust.append(el('div', 'o-av', String(o.name || '?').trim().charAt(0).toUpperCase()));
+    const who = el('div'); who.append(el('h3', '', o.name || '—'), el('div', 'o-prod', o.product || ''));
+    cust.append(who);
+    const right = el('div', 'o-right');
+    right.append(el('div', 'o-total', inr(o.total)), el('div', 'o-qty', o.quantity + ' × ' + inr(o.price)));
+    head.append(cust, right);
+
+    const meta = el('div', 'o-meta');
+    meta.append(el('span', 'o-id', '#' + o.id.slice(0, 6).toUpperCase()), el('span', 'o-chip', st), el('span', '', '🕒 ' + when(o.createdAt)));
+
+    const digits = String(o.mobile || '').replace(/\D/g, '');
+    const contact = el('div', 'o-contact');
+    const link = (txt, href) => { const x = el('a', '', txt); x.href = href; x.target = '_blank'; x.rel = 'noopener'; contact.append(x); };
+    if (digits) { link('💬 ' + o.mobile, 'https://wa.me/' + digits); link('📞 Call', 'tel:+' + digits); }
+    if (o.email) link('✉️ ' + o.email, 'mailto:' + o.email);
+
+    body.append(head, meta, contact);
+    const has = v => v && v !== '-';
+    if (has(o.address) || has(o.note)) {
+      const ex = el('div', 'o-extra');
+      if (has(o.address)) { const d = el('div'); d.append(el('b', '', '📍 Address: '), o.address); ex.append(d); }
+      if (has(o.note)) { const d = el('div'); d.append(el('b', '', '📝 Note: '), o.note); ex.append(d); }
+      body.append(ex);
+    }
+
+    // status as a tap-to-set progress row
+    const steps = el('div', 'o-steps');
+    const idx = STATUSES.indexOf(st);
+    STATUSES.forEach((s2, i) => {
+      const btn = el('button', '', s2[0].toUpperCase() + s2.slice(1)); btn.type = 'button';
+      if (s2 === st) btn.classList.add('on');
+      else if (st !== 'cancelled' && s2 !== 'cancelled' && i < idx) btn.classList.add('done');
+      btn.addEventListener('click', () => { if (s2 !== st) updateDoc(doc(db, 'orders', o.id), { status: s2 }).catch(err => alert('Could not update: ' + err.code)); });
+      steps.append(btn);
+    });
+
+    const actions = el('div', 'o-actions');
+    const wa = el('a', 'btn btn-wa btn-sm', '💬 Send thank-you on WhatsApp');
+    wa.style.textDecoration = 'none'; wa.target = '_blank'; wa.rel = 'noopener';
+    wa.href = 'https://wa.me/' + digits + '?text=' + encodeURIComponent(thankYouText(o));
+    wa.addEventListener('click', () => { if (st === 'new') updateDoc(doc(db, 'orders', o.id), { status: 'contacted' }).catch(() => {}); });
+    const del = el('button', 'btn-danger btn-sm', 'Delete'); del.type = 'button';
+    del.addEventListener('click', async () => {
+      if (!confirm('Delete this order from ' + (o.name || '') + '? This cannot be undone.')) return;
+      try { await deleteDoc(doc(db, 'orders', o.id)); } catch (err) { alert('Delete failed: ' + err.code); }
+    });
+    actions.append(wa, el('span', 'sp'), del);
+    body.append(steps, actions);
+
+    box.append(img, body);
+    return box;
+  }
 </script>
 </body>
 </html>
