@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, ArrowUpRight, FileText, Images, Instagram, Linkedin, Package, ShoppingBag, Youtube } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, FileText, Instagram, Linkedin, Package, ShoppingBag, Wrench, Youtube } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { doc, getDoc } from 'firebase/firestore';
 import { Link, useParams } from 'react-router-dom';
@@ -138,8 +138,8 @@ export default function ProjectDetail() {
                       </a>
                     )}
                     {project.gallery && (
-                      <a href="#gallery" className="inline-flex items-center gap-2 text-sm font-bold hover:opacity-80" style={{ color: 'var(--orange)' }}>
-                        Photo gallery ↓
+                      <a href="#assembly" className="inline-flex items-center gap-2 text-sm font-bold hover:opacity-80" style={{ color: 'var(--orange)' }}>
+                        Assembly steps ↓
                       </a>
                     )}
                   </div>
@@ -236,13 +236,14 @@ export default function ProjectDetail() {
               </div>
             )}
 
-            {/* ── Gallery: photos from the project's Drive folder ── */}
+            {/* ── Assembly steps: photos from the project's Drive folder, in file-name order ── */}
             {project.gallery && (
-              <section id="gallery" className="max-w-6xl mx-auto mt-6 scroll-mt-28" aria-labelledby="gallery-h">
-                <h2 id="gallery-h" className="font-grotesk font-bold text-2xl mb-6 flex items-center gap-3" style={{ color: 'var(--text)' }}>
-                  <Images className="w-6 h-6" style={{ color: 'var(--orange)' }} /> Gallery
+              <section id="assembly" className="max-w-6xl mx-auto mt-6 scroll-mt-28" aria-labelledby="assembly-h">
+                <h2 id="assembly-h" className="font-grotesk font-bold text-2xl mb-2 flex items-center gap-3" style={{ color: 'var(--text)' }}>
+                  <Wrench className="w-6 h-6" style={{ color: 'var(--orange)' }} /> Assembly Steps
                 </h2>
-                <DriveGallery folder={project.gallery} title={project.title} />
+                <p className="text-sm mb-6" style={{ color: 'var(--text3)' }}>Follow the photos in order. Tap any photo to see it bigger.</p>
+                <DriveGallery folder={project.gallery} title={project.title + ' – assembly step'} />
               </section>
             )}
           </>
